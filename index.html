@@ -334,8 +334,8 @@ model.tree=[[tube(.13,.24,2,9),'#8a4f22',0,1,0],[tube(.05,.11,1.1,7),'#8a4f22',.
 for(const[x,y,z,q]of[[0,2.7,0,1.05],[.65,2.45,.25,.72],[-.65,2.5,-.2,.75],[.1,3.45,.1,.78],[-.2,2.45,.65,.66],[.25,2.6,-.7,.66]]){model.tree.push([ball(q*.82,8,6),leaf('#38501f'),x,y,z,0,0,0,1,.88,1]);
   for(let i=0;i<46*q;i++){const u=rm()*2-1,a=rm()*6.283,w=Math.sqrt(1-u*u),k=q*(.86+rm()*.2);model.tree.push([lf,leaf(G[rm()*5|0]),x+Math.cos(a)*w*k,y+u*k*.9,z+Math.sin(a)*w*k,rm()*6,rm()*6,rm()*6,1,1,1,mid])}}}
 
-const caps={scythe:9,wheat:420,slat:40,egg:700,milk:300,cake:260,cash:130,stalk:270,ears:270,hen0:12,hen1:12,hen2:12,hen3:12,hen4:12,hen5:12,nestM:12,cart:1,tuft:1500,cow:4,hero:1,worker:16,baker:2,arm:40,hand:40,leg:40,tbody:36,tdet:36,tree:360,
-  pig:4,sheep:4,duck:4,goat:4,carrot:130,cabbage:130,sunflower:130,pumpkin:130,p_carrot:60,p_cabbage:60,p_sunflower:60,p_pumpkin:60,truffle:260,wool:260,pillow:260,cheese:260,tractor:1,drone:2,rotor:8,robot:1};
+const caps={scythe:9,wheat:420,slat:40,egg:700,milk:300,cake:260,cash:130,stalk:270,ears:270,hen0:12,hen1:12,hen2:12,hen3:12,hen4:12,hen5:12,nestM:12,cart:1,tuft:1500,cow:12,hero:1,worker:16,baker:2,arm:40,hand:40,leg:40,tbody:36,tdet:36,tree:360,
+  pig:12,sheep:12,duck:12,goat:12,carrot:130,cabbage:130,sunflower:130,pumpkin:130,p_carrot:60,p_cabbage:60,p_sunflower:60,p_pumpkin:60,truffle:260,wool:260,pillow:260,cheese:260,tractor:1,drone:2,rotor:8,robot:1};
 const tinted={egg:1,arm:1,stalk:1,tbody:1}, inst={}, D=new T.Matrix4();
 for(const k in caps){
   const g=merge(model[k],{tbody:.24,egg:.5}[k]), m=inst[k]=new T.InstancedMesh(g,tinted[k]?matTint:k==='tree'||k==='tuft'||k==='scythe'?matLeaf:mat,caps[k]);
@@ -371,6 +371,7 @@ const icon={};
   shot('boot',[[[rbox(.36,.8,.4,.12),'#2f7fc4',0,.55,-.1],[rbox(.36,.32,.8,.14),'#2f7fc4',0,.2,.12],[box(.38,.1,.84),'#2b1a10',0,.04,.12]]],1.1);
   shot('house',[[[box(3,2,2.4),'#fff0cf',0,1,0],[tube(0,2.4,1.5,4),'#d8342b',0,2.75,0,0,Math.PI/4],[box(.7,1.2,.1),'#8a4015',0,.6,1.22],[box(.6,.6,.1),'#7cc7f0',1,1.2,1.22],[box(.6,.6,.1),'#7cc7f0',-1,1.2,1.22]]],.5);
 }
+{const c=icon.heart=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#d8342b';x.beginPath();x.moveTo(80,136);x.bezierCurveTo(-18,72,36,6,80,50);x.bezierCurveTo(124,6,178,72,80,136);x.fill()}
 $('cashI').src=icon.cash.toDataURL();
 
 /* ---------- world ---------- */
@@ -440,7 +441,7 @@ const rr=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
 const FONT='"Lilita One","Arial Rounded MT Bold",sans-serif';
 
 /* ---------- game state ---------- */
-const S={cash:0,built:{},paid:{},up:{scythe:0,bag:0,boot:0,seed:0,price:0,load:0},hens:[0,0,0],ai:{},ani:{},won:false,mute:false,fast:false,taught:false};
+const S={cash:0,built:{},paid:{},up:{scythe:0,bag:0,boot:0,seed:0,price:0,load:0},hens:[0,0,0],ai:{},ani:{},more:{},won:false,mute:false,fast:false,taught:false};
 const items={wheat:{h:.26,ry:0},egg:{h:.4,ry:0,price:4},milk:{h:.52,price:14},cake:{h:.42,price:45},carrot:{h:.24},cabbage:{h:.38},sunflower:{h:.13},pumpkin:{h:.42},truffle:{h:.32,price:24},wool:{h:.4,price:36},pillow:{h:.25,price:60},cheese:{h:.24,price:95}};
 const crops={wheat:7,carrot:9,cabbage:10,sunflower:11,pumpkin:12}, GOODS=['egg','milk','cake','truffle','wool','pillow','cheese'];
 const has=k=>!!S.built[k];
@@ -482,12 +483,15 @@ const CASH=[{r:[-7.8,-5,8.2,10.6],c:[-6.4,9.4],at:grid(-7.3,.1,8.6,4,4,.62,.5,.1
 for(const c of CASH){const g=c.sg=sign(2.8,2.4,256,0),x=g.x;g.m.position.set(c.c[0],.1,c.c[1]);x.fillStyle='#2f8f2a';rr(x,8,8,240,203,34);x.globalAlpha=.55;x.fill();x.globalAlpha=1;x.strokeStyle='#fff';x.lineWidth=11;x.lineCap='round';x.setLineDash([30,25]);rr(x,12,12,232,195,34);x.stroke()}
 
 /* producers eat from one station and fill another */
-const henAt=i=>[-4.95+(i%4)*1.3,[.8,1.7,2.6][i>>2],[-10.1,-11.7,-13.3][i>>2]], cowAt=i=>[11.6+(i%2)*3.4,0,1.9+Math.floor(i/2)*3.2];
+const henAt=i=>[-4.95+(i%4)*1.3,[.8,1.7,2.6][i>>2],[-10.1,-11.7,-13.3][i>>2]];
+/* every kind of animal can grow to 12. They fill the pen three across and four deep, spread out while there are few */
+const HERD=12, CELL=[4,7,1,10,3,6,8,5,0,9,2,11], herdAt=(x,z,dx,dz)=>i=>{const c=CELL[i],a=c%3,b=c/3|0;return[x+a*dx+(b%2)*.22,0,z+b*dz+(a%2)*.18]};
+const herd=k=>{const own=k==='cow'?(has('cows')?has('cows2')?4:2:0):has(PLOT.find(o=>o.a===k).k)?2:0;return own&&Math.min(HERD,own+(S.more[k]|0))};
 const prod=[{a:st.coopIn,b:st.coopOut,out:'egg',time:2.1,n:()=>S.hens.length,at:henAt},
-  {a:st.cowIn,b:st.cowOut,out:'milk',a_:'cow',time:3,n:()=>!has('cows')?0:has('cows2')?4:2,at:cowAt},
+  {a:st.cowIn,b:st.cowOut,out:'milk',a_:'cow',time:3,n:()=>herd('cow'),at:herdAt(11.7,1.1,2.15,1.6)},
   {a:st.kitIn,b:st.kitOut,out:'cake',time:3.2,n:()=>has('kitchen')?2:0,at:i=>[2+i*2,2,10.6]}];
-for(const o of PLOT)prod.push({a:st[o.k+'In'],b:st[o.k+'Out'],out:o.out,a_:o.a,time:o.time,n:()=>has(o.k)?2+Math.min(2,(S.ani[o.a]|0)>>1):0,at:i=>[o.x+9.8+(i%2)*2.6,0,o.z+2.2+(i>>1)*2.6]});
-prod.forEach(p=>p.w=Array.from({length:12},()=>({t:0,on:false})));
+for(const o of PLOT)prod.push({a:st[o.k+'In'],b:st[o.k+'Out'],out:o.out,a_:o.a,time:o.time,n:()=>herd(o.a),at:herdAt(o.x+9.1,o.z+1.45,1.75,1.36)});
+prod.forEach(p=>p.w=Array.from({length:HERD},()=>({t:0,on:false})));
 
 const belt=[]; // eggs riding along: {q,v,d: distance travelled, h: hop from the nest 0..1, from}
 const beltLv=()=>[1,2,3,4,5].filter(i=>has('belt'+i)).length, beltCap=()=>14+beltLv()*7, beltV=()=>st.coopOut.s.egg.length>=st.coopOut.cap()?0:1.2+beltLv()*.55;
@@ -781,6 +785,7 @@ function meadow(){const n=Object.keys(S.built).length;if(n!==bareN){bare.clear()
   const g=.8,a=Math.floor(look.x/g),b=Math.floor(look.z/g);
   for(let i=a-19;i<a+22;i++)for(let j=b-26;j<b+15;j++){const x=(i+hsh(i,j,1))*g,z=(j+hsh(i,j,2))*g;if(!vis(x,z,.3))continue;const k=i*1000+j;let ok=bare.get(k);if(ok===undefined)bare.set(k,ok=grassy(x,z));
     if(ok)put('tuft',mx(x,0,z,hsh(i,j,3)*6.3,.75+hsh(i,j,4)*.75,0,Math.sin(time*1.6+x*.5+z*.3)*.08))}}
+const SIZE={cow:.92,pig:.8,sheep:.95,duck:1,goat:.9};
 function draw(dt){
   for(const k in inst)inst[k].count=0;
   const k0=Math.min(1,dt*5);look.x+=(hero.x-look.x)*k0;look.z+=(hero.z-look.z)*k0;
@@ -799,7 +804,7 @@ function draw(dt){
   for(const d of drops)if(d.t<26||Math.sin(d.t*18)>0)put(d.k,mx(d.x,d.y,d.z,d.r+(d.y>.05?d.t*7:0),1.15));
   for(let i=0;i<prod[0].n();i++){const q=henAt(i),w=prod[0].w[i],p=w.on?Math.max(0,Math.sin(time*9+i))*.45:0,m=mx(q[0],q[1]+.08,q[2],Math.sin(time*.7+i*2)*.25,w.on&&w.t>.85?1.15:1,p);put('hen'+S.hens[i],m)}
   for(let i=0;i<12;i++){const q=henAt(i);put('nestM',mx(q[0],q[1],q[2]))}
-  for(const p of prod)if(p.a_)for(let i=0;i<p.n();i++){const q=p.at(i);put(p.a_,mx(q[0],0,q[2],-Math.PI/2+Math.sin(time*.4+i)*.3,1.1,p.w[i].on?Math.max(0,Math.sin(time*5+i))*.1:0))}
+  for(const p of prod)if(p.a_)for(let i=0;i<p.n();i++){const q=p.at(i);if(vis(q[0],q[2],2))put(p.a_,mx(q[0],0,q[2],-Math.PI/2+Math.sin(time*.4+i)*.2,SIZE[p.a_],p.w[i].on?Math.max(0,Math.sin(time*5+i))*.1:0))}
   for(const id in st){const s=st[id],on=s.on();if(s.sg)s.sg.m.visible=on;if(on)for(const k of s.take)s.s[k].forEach((e,i,l)=>{if(i>=s.show&&(e.t>=1||i<l.length-12)){e.t=1;return}const q=s.slot[k](e.s??i);entry(e,q[0],q[1],q[2],crops[k]?(i*1.7)%.6:q[3]||0,dt,1,q[4]||0)})}
   for(const c of CASH){c.sg.m.visible=!c.need||has(c.need);c.pile.forEach((e,i)=>{e.k='cash';const q=c.at(i);entry(e,q[0],q[1],q[2],0,dt)})}
   for(let d=beltOff;d<BELT;d+=.45){const q=onBelt(d);put('slat',mx(q[0],.57,q[1],q[2]?Math.PI/2:0))}
@@ -853,12 +858,14 @@ const buzz=n=>{try{if(!S.mute&&navigator.vibrate)navigator.vibrate(n)}catch(e){}
 function hud(){$('cashN').textContent=fmt(S.cash);const n=Object.keys(S.built).length;$('goalT').textContent=n<pads.length?`Farm built ${n} of ${pads.length}`:'Farm complete';$('goal').querySelector('i').style.width=n/pads.length*100+'%'}
 const src={},pic=i=>src[i]=src[i]||icon[i].toDataURL();
 /* everything the Upgrades sheet can sell right now, in one list */
-const AN={cow:['Cows','cows',220],pig:['Pigs','pigs',700],sheep:['Sheep','sheep',1500],duck:['Ducks','ducks',3500],goat:['Goats','goats',7000]}, r5=v=>Math.round(v/5)*5;
+const AN={cow:['Cows','cows',220,'milk'],pig:['Pigs','pigs',700,'truffles'],sheep:['Sheep','sheep',1500,'wool'],duck:['Ducks','ducks',3500,'pillows'],goat:['Goats','goats',7000,'cheese']}, r5=v=>Math.round(v/5)*5;
 function buys(all){const o=[],put=b=>{if(all||b.cost<1/0)o.push(b)};
   for(const k in U){const u=U[k],l=S.up[k],m=l>=u.max;put({id:'u-'+k,tab:'you',i:u.i,n:u.n,d:u.d(l)+(m?'':'. Next: '+u.d(l+1).replace(/^(Carry|Walk|Wheat regrows in|Trucks pay|Each truck buys) /,'').replace(/, other.*/,'')),cost:m?1/0:upCost(k),go(){S.up[k]++}})}
   S.hens.forEach((t,i)=>put({id:'h-'+i,tab:'hens',hen:1,i:'hen'+t,n:TIER[t].n,d:`$${TIER[t].v}, ${TIER[t].e} eggs`,cost:TIER[t].up||1/0,go(){S.hens[i]++}}));
   if(S.hens.length<12)put({id:'h-new',tab:'hens',hen:1,neu:1,i:'hen0',n:'New hen',d:'Leghorn',cost:r5(40*1.95**(S.hens.length-3)),go(){S.hens.push(0)}});
-  for(const k in AN){const[n,need,c]=AN[k],l=S.ani[k]|0;if(has(need))put({id:'a-'+k,tab:'hens',i:k,n:`${n}, level ${l+1}`,d:l>=8?'Working at top speed':`Next: ${18*(l+1)}% faster`+(k!=='cow'&&(l===1||l===3)?' and one more '+k:''),cost:l>=8?1/0:r5(c*2.15**l),go(){S.ani[k]=l+1}})}
+  for(const k in AN){const[n,need,c,g]=AN[k],l=S.ani[k]|0;if(!has(need))continue;const q=herd(k),x=S.more[k]|0;
+    put({id:'m-'+k,tab:'hens',i:k,n:`New ${k}`,d:q>=HERD?`The pen is full, ${HERD} of ${HERD}`:`You have ${q} of ${HERD}. More ${n.toLowerCase()}, more ${g}`,cost:q>=HERD?1/0:r5(c*1.55**x),go(){S.more[k]=x+1}});
+    put({id:'a-'+k,tab:'hens',i:'heart',n:`Happier ${n.toLowerCase()}, level ${l+1}`,d:l>=8?'Working at top speed':`Next: ${18*(l+1)}% faster`,cost:l>=8?1/0:r5(c*2.15**l),go(){S.ani[k]=l+1}})}
   for(const a of crew){const p=pads.find(p=>p.k===a.k),l=lvl(a),f=a.job.from;put({id:'w-'+a.k,tab:'ai',i:p.i,n:`${p.n}, level ${l+1}`,d:l>=8?'Fully trained':'Next: '+(f==='cash'?'moves and collects faster':f==='water'?'moves faster, waters more':`12% faster, carries ${bagCap(a)+2}`),cost:l>=8?1/0:r5(Math.max(60,Math.min(p.cost*.4,p.cost**.9))*2.1**l),go(){S.ai[a.k]=l+1}})}
   return o}
 let tab='hens';
@@ -871,19 +878,20 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;s
 let paused=false,sure=false;function shop(on){$('shop').classList.toggle('on',on);paused=on;sure=false;$('reset').textContent='Start a new farm';if(on)shopRows()}
 $('upg').onclick=()=>{start();shop(true)};$('shopX').onclick=()=>shop(false);$('shop').onclick=e=>{if(e.target===$('shop'))shop(false)};
 $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=buys().find(o=>o.id===b.id);if(!o||S.cash<o.cost)return;S.cash-=o.cost;o.go();snd('win');buzz(20);hud();save();shopRows()};
-$('reset').onclick=()=>{if(!sure){sure=true;$('reset').textContent='Tap again to erase this farm';return}Object.assign(S,{cash:0,built:{},paid:{},up:{scythe:0,bag:0,boot:0,seed:0,price:0,load:0},hens:[0,0,0],ai:{},ani:{},won:false,taught:false});crew.length=0;hero.stack=[];for(const c of CASH)c.pile.length=0;for(const k in st)for(const i in st[k].s)st[k].s[i]=[];prod.forEach(p=>p.w.forEach(w=>w.on=false));plants.forEach(p=>{p.g=1;p.hp=HP[p.k]});for(const L of lanes)L.line.forEach(t=>{t.order=null;t.bed=[]});belt.length=drops.length=falls.length=0;pads.forEach(p=>p.shown=-1);hero.x=2.6;hero.z=-1.8;hud();save();shop(false)};
+$('reset').onclick=()=>{if(!sure){sure=true;$('reset').textContent='Tap again to erase this farm';return}Object.assign(S,{cash:0,built:{},paid:{},up:{scythe:0,bag:0,boot:0,seed:0,price:0,load:0},hens:[0,0,0],ai:{},ani:{},more:{},won:false,taught:false});crew.length=0;hero.stack=[];for(const c of CASH)c.pile.length=0;for(const k in st)for(const i in st[k].s)st[k].s[i]=[];prod.forEach(p=>p.w.forEach(w=>w.on=false));plants.forEach(p=>{p.g=1;p.hp=HP[p.k]});for(const L of lanes)L.line.forEach(t=>{t.order=null;t.bed=[]});belt.length=drops.length=falls.length=0;pads.forEach(p=>p.shown=-1);hero.x=2.6;hero.z=-1.8;hud();save();shop(false)};
 $('winX').onclick=()=>$('win').classList.remove('on');
 const mute=()=>{$('sndOn').style.display=S.mute?'none':'';$('sndOff').style.display=S.mute?'':'none'};$('snd').onclick=()=>{S.mute=!S.mute;audio();mute();save()};
 const KEY='cluck-truck-1',// goods on the stands are saved as {stand:{good:{breed:[how many, total value]}}}
   stockOut=()=>{const o={};for(const{id}of STANDS)for(const k of GOODS)for(const e of st[id].s[k]){const b=((o[id]??={})[k]??={})[e.q|0]??=[0,0];b[0]++;b[1]+=e.v||items[k].price}return o},
-  pack=()=>({v:1,stock:stockOut(),feed:Object.fromEntries(FEED.map(k=>[k,st[k].s[st[k].take[0]].length])),cash:S.cash+CASH.reduce((n,c)=>c.pile.reduce((a,e)=>a+e.v,n),0),built:S.built,paid:S.paid,up:S.up,hens:S.hens,ai:S.ai,ani:S.ani,won:S.won,mute:S.mute,fast:S.fast,taught:S.taught});
+  pack=()=>({v:1,stock:stockOut(),feed:Object.fromEntries(FEED.map(k=>[k,st[k].s[st[k].take[0]].length])),cash:S.cash+CASH.reduce((n,c)=>c.pile.reduce((a,e)=>a+e.v,n),0),built:S.built,paid:S.paid,up:S.up,hens:S.hens,ai:S.ai,ani:S.ani,more:S.more,won:S.won,mute:S.mute,fast:S.fast,taught:S.taught});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
 function load(d){if(!d||d.v!==1)return;S.cash=+d.cash||0;S.won=!!d.won;S.taught=!!(d.taught||d.cash||Object.keys(d.built||{}).length);S.mute=!!d.mute;S.fast=!!d.fast;for(const k in S.up)S.up[k]=Math.min(U[k].max,d.up?.[k]|0);for(const p of pads){if(d.built?.[p.k]){S.built[p.k]=1;if(p.job)hire(p)}else if(d.paid?.[p.k])S.paid[p.k]=Math.min(p.cost-1,d.paid[p.k]|0)}
   const cap=(v,m)=>Math.max(0,Math.min(m,v|0));
   for(const{id}of STANDS)if(st[id].on())for(const k of GOODS)for(const q in d.stock?.[id]?.[k]||{}){const[n,v]=d.stock[id][k][q],m=cap(n,20000);for(let i=0;i<m;i++)st[id].s[k].push({k,q:cap(q,5),v:v/n||0,x:0,y:0,z:0,t:1})}
   for(const id of FEED)if(st[id].on()){const k=st[id].take[0];for(let i=cap(d.feed?.[id],20000);i>0;i--)st[id].s[k].push({k,x:0,y:0,z:0,t:1})}
 S.hens=(Array.isArray(d.hens)&&d.hens.length?d.hens:Array(has('hens')?6:3).fill(0)).slice(0,12).map(t=>cap(t,5)); // farms saved before breeds existed keep their hens
-  for(const p of pads)if(d.ai?.[p.k])S.ai[p.k]=cap(d.ai[p.k],8);for(const k in AN)if(d.ani?.[k])S.ani[k]=cap(d.ani[k],8)}
+  for(const p of pads)if(d.ai?.[p.k])S.ai[p.k]=cap(d.ai[p.k],8);for(const k in AN){if(d.ani?.[k])S.ani[k]=cap(d.ani[k],8);
+    const m=cap(d.more?d.more[k]:k==='cow'?0:Math.min(2,(S.ani[k]|0)>>1),HERD-2);if(m)S.more[k]=m}} // older saves got extra animals from levels: keep them
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 /* ---------- run; lowers detail by itself on slow phones ----------
