@@ -28,13 +28,14 @@ import java.net.URL;
 class Updater {
     static final String LATEST = "https://api.github.com/repos/pixel-doez-planes/mobile-farming-and-selling-game/releases/latest";
     static final String FILES = "https://github.com/pixel-doez-planes/mobile-farming-and-selling-game/releases/download/";
-    private static final String DONE = "com.cluckandtruck.game.INSTALL_RESULT", TAG = "CluckUpdate";
+    private static final String TAG = "CluckUpdate";
     private static final long MAX_BYTES = 200L << 20;
 
     /** Told what is going on: checking, offline, latest, ready, loading or failed. */
     interface Listener { void on(String state, String version, int percent); }
 
     private final Activity app;
+    private final String done; // the installer's answer comes back under this name
     private final Listener listener;
     private boolean busy;
     private String version = "", link;
@@ -59,8 +60,9 @@ class Updater {
 
     Updater(Activity app, Listener listener) {
         this.app = app;
+        done = app.getPackageName() + ".INSTALL_RESULT";
         this.listener = listener;
-        IntentFilter f = new IntentFilter(DONE);
+        IntentFilter f = new IntentFilter(done);
         if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(result, f, Context.RECEIVER_NOT_EXPORTED);
         else app.registerReceiver(result, f);
     }
@@ -112,10 +114,12 @@ class Updater {
                     JSONObject release = new JSONObject(read(in));
                     String v = release.getString("tag_name").replaceFirst("^v", "");
                     JSONArray files = release.getJSONArray("assets");
+                    // a release can hold both apps: the developer one has "developer" in its file name
+                    boolean developer = app.getPackageName().endsWith(".developer");
                     String found = null;
                     for (int i = 0; i < files.length(); i++) {
                         String u = files.getJSONObject(i).getString("browser_download_url");
-                        if (u.startsWith(FILES) && u.endsWith(".apk")) found = u;
+                        if (u.startsWith(FILES) && u.endsWith(".apk") && u.substring(FILES.length()).toLowerCase(java.util.Locale.ROOT).contains("developer") == developer) found = u;
                     }
                     boolean ready = found != null && newer(v, installed());
                     version = ready ? v : "";
@@ -149,22 +153,22 @@ class Updater {
                 try (PackageInstaller.Session session = installer.openSession(id)) {
                     HttpURLConnection c = open(from);
                     try (InputStream in = c.getInputStream(); OutputStream out = session.openWrite("update.apk", 0, -1)) {
-                        long size = c.getContentLengthLong(), done = 0;
+                        long size = c.getContentLengthLong(), got = 0;
                         int shown = 0;
                         byte[] b = new byte[32768];
                         for (int n; (n = in.read(b)) > 0; ) {
                             out.write(b, 0, n);
-                            done += n;
-                            if (done > MAX_BYTES) throw new IOException("too big");
-                            int now = size > 0 ? (int) (done * 100 / size) : 0;
+                            got += n;
+                            if (got > MAX_BYTES) throw new IOException("too big");
+                            int now = size > 0 ? (int) (got * 100 / size) : 0;
                             if (now >= shown + 5) tell("loading", shown = now);
                         }
-                        if (size > 0 && done != size) throw new IOException("cut off");
+                        if (size > 0 && got != size) throw new IOException("cut off");
                         session.fsync(out);
                     } finally {
                         c.disconnect();
                     }
-                    Intent i = new Intent(DONE).setPackage(app.getPackageName());
+                    Intent i = new Intent(done).setPackage(app.getPackageName());
                     int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0); // the installer adds its answer
                     session.commit(PendingIntent.getBroadcast(app, id, i, flags).getIntentSender());
                 }

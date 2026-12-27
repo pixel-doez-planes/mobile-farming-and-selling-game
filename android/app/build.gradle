@@ -17,8 +17,8 @@ android {
         minSdk 26
         targetSdk 36
         // raise versionCode by one for every build you hand out
-        versionCode 4
-        versionName '1.2.1'
+        versionCode 5
+        versionName '1.3'
     }
     signingConfigs {
         if (keyFile.exists()) release {
@@ -27,6 +27,12 @@ android {
             keyAlias key.keyAlias
             keyPassword key.keyPassword
         }
+    }
+    // two apps from one game: the normal one, and one with a panel for changing anything. Each keeps its own farm.
+    flavorDimensions 'app'
+    productFlavors {
+        game { dimension 'app' }
+        developer { dimension 'app'; applicationId 'com.cluckandtruck.developer' }
     }
     buildTypes {
         release { if (keyFile.exists()) signingConfig signingConfigs.release }
@@ -37,6 +43,7 @@ android {
 abstract class CopyGame extends DefaultTask {
     @InputFile abstract RegularFileProperty getPage()
     @InputDirectory abstract DirectoryProperty getWeb()
+    @Optional @InputFile abstract RegularFileProperty getPanel()
     @OutputDirectory abstract DirectoryProperty getOut()
 
     static String swap(String s, String from, String to) {
@@ -50,13 +57,17 @@ abstract class CopyGame extends DefaultTask {
         html = swap(html, 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'three.min.js')
         def left = (html =~ /(?:src|href)="https?:[^"]*"/)
         if (left.find()) throw new GradleException("index.html loads something from the internet: ${left.group()}")
+        if (panel.present) html = swap(html, '/*TEST*/', panel.get().asFile.getText('UTF-8'))
         def dir = out.get().asFile
         web.get().asFile.eachFile { new File(dir, it.name).bytes = it.bytes }
         new File(dir, 'index.html').setText(html, 'UTF-8')
     }
 }
-def copyGame = tasks.register('copyGame', CopyGame) {
-    page = rootProject.file('../index.html')
-    web = file('web')
+androidComponents.onVariants(androidComponents.selector().all()) { v ->
+    def copyGame = tasks.register("copyGame${v.name.capitalize()}", CopyGame) {
+        page = rootProject.file('../index.html')
+        web = file('web')
+        if (v.flavorName == 'developer') panel = file('src/developer/panel.js')
+    }
+    v.sources.assets.addGeneratedSourceDirectory(copyGame) { it.out }
 }
-androidComponents.onVariants(androidComponents.selector().all()) { it.sources.assets.addGeneratedSourceDirectory(copyGame) { it.out } }
