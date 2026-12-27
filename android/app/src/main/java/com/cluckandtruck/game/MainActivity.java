@@ -9,12 +9,15 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+
+import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -25,6 +28,7 @@ public class MainActivity extends Activity {
     private static final String HOST = "game.cluckandtruck.invalid";
     private static long lastRestart = -60000;
     private WebView web;
+    private Updater updater;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -41,12 +45,23 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         web.setWebViewClient(new Files());
+        web.addJavascriptInterface(new Bridge(), "CluckApp"); // safe: only the page inside the app is ever loaded
         setContentView(web);
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::back);
         }
+        updater = new Updater(this, (now, version, percent) -> {
+            if (web != null) web.evaluateJavascript("window.appUpdate&&appUpdate('" + now + "'," + JSONObject.quote(version) + "," + percent + ")", null);
+        });
         fullScreen();
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    /** What the page can ask of the app. */
+    private class Bridge {
+        @JavascriptInterface public String version() { return updater.installed(); }
+        @JavascriptInterface public void check() { runOnUiThread(() -> updater.check(true)); }
+        @JavascriptInterface public void install() { runOnUiThread(() -> updater.install()); }
     }
 
     /** Hands the page its files from inside the app. Anything else is refused. */
@@ -64,6 +79,11 @@ public class MainActivity extends Activity {
                 }
             }
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
+        }
+
+        @Override
+        public void onPageFinished(WebView v, String url) {
+            updater.check(false);
         }
 
         @Override
@@ -116,6 +136,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        updater.close();
         if (web != null) web.destroy();
         super.onDestroy();
     }
