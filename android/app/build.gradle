@@ -1,0 +1,62 @@
+plugins { id 'com.android.application' }
+
+// The private key lives outside the repository. keystore.properties (ignored by git) says where:
+//   storeFile=cluck-and-truck.jks
+//   storePassword=...
+//   keyAlias=...
+//   keyPassword=...
+def keyFile = rootProject.file('keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'com.cluckandtruck.game'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.cluckandtruck.game'
+        minSdk 26
+        targetSdk 36
+        // raise versionCode by one for every build you hand out
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile rootProject.file(key.storeFile)
+            storePassword key.storePassword
+            keyAlias key.keyAlias
+            keyPassword key.keyPassword
+        }
+    }
+    buildTypes {
+        release { if (keyFile.exists()) signingConfig signingConfigs.release }
+    }
+}
+
+/* The game stays in one place, ../index.html. Each build copies it in and points it at the bundled library and font. */
+abstract class CopyGame extends DefaultTask {
+    @InputFile abstract RegularFileProperty getPage()
+    @InputDirectory abstract DirectoryProperty getWeb()
+    @OutputDirectory abstract DirectoryProperty getOut()
+
+    static String swap(String s, String from, String to) {
+        if (!s.contains(from)) throw new GradleException("index.html no longer contains: $from")
+        return s.replace(from, to)
+    }
+    @TaskAction void run() {
+        def html = page.get().asFile.getText('UTF-8')
+        html = swap(html, '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">',
+            '<style>@font-face{font-family:"Lilita One";src:url(lilita-one.woff2) format("woff2")}</style>')
+        html = swap(html, 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'three.min.js')
+        def left = (html =~ /(?:src|href)="https?:[^"]*"/)
+        if (left.find()) throw new GradleException("index.html loads something from the internet: ${left.group()}")
+        def dir = out.get().asFile
+        web.get().asFile.eachFile { new File(dir, it.name).bytes = it.bytes }
+        new File(dir, 'index.html').setText(html, 'UTF-8')
+    }
+}
+def copyGame = tasks.register('copyGame', CopyGame) {
+    page = rootProject.file('../index.html')
+    web = file('web')
+}
+androidComponents.onVariants(androidComponents.selector().all()) { it.sources.assets.addGeneratedSourceDirectory(copyGame) { it.out } }

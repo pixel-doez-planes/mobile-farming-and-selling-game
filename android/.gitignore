@@ -1,0 +1,10 @@
+# build output
+.gradle/
+build/
+*.apk
+*.aab
+# this computer's settings, and the private signing key: never commit these
+local.properties
+keystore.properties
+*.jks
+*.keystore
