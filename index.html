@@ -760,7 +760,7 @@ function mow(a,dt){
         else{fell(p,push,a.you?11:3);cutN++;
           if(a.you)drops.push({k:p.k,x:p.x,y:.5,z:p.z,vx:Math.sin(push)*1.3+(Math.random()-.5),vz:Math.cos(push)*1.3+(Math.random()-.5),vy:3.6+Math.random()*1.6,t:0,r:Math.random()*6});
           else a.stack.push({k:p.k,x:p.x,y:.8,z:p.z,t:0})}}
-      if(a.you&&hitN){snd(cutN?'cut':'hit',cutN);buzz(cutN?14:6);if(!calm)shake=Math.min(.22,.05+cutN*.022)}}
+      if(a.you&&hitN){snd(a.axe?cutN?'timber':'chop':cutN?'cut':'hit');buzz(cutN?14:6);if(!calm)shake=Math.min(.22,.05+cutN*.022)}}
     if(a.sw>=1){a.sw=0;a.rest=a.you?.05:.12}
     return}
   if((a.rest=(a.rest||0)-dt)>0)return;
@@ -855,7 +855,7 @@ function think(a,dt){
 
 /* ---------- fishing ---------- */
 let bite=0;function fishStep(dt){const h=hero,on=has('fish')&&inR(h,st.fish.r)&&h.v<.6&&h.stack.length<bagCap(h);h.cast=on?1:0;if(!on){bite=0;return}
-  h.ry+=(0-h.ry)*Math.min(1,dt*8);bite+=dt;if(bite>2.6*.86**S.up.rod){bite=0;const big=Math.random()<.12;h.stack.push({k:'fish',v:big?165:0,big,x:-4,y:.3,z:97.6,t:0});snd('pick',h.stack.length);buzz(big?35:10);if(big)note('A big one! Worth three normal fish',3);
+  h.ry+=(0-h.ry)*Math.min(1,dt*8);bite+=dt;if(bite>2.6*.86**S.up.rod){bite=0;const big=Math.random()<.12;h.stack.push({k:'fish',v:big?165:0,big,x:-4,y:.3,z:97.6,t:0});snd('splash');buzz(big?35:10);if(big)note('A big one! Worth three normal fish',3);
     for(let i=0;i<9;i++)bits.push({x:-4,y:.1,z:97.6,vx:Math.random()*3-1.5,vz:Math.random()*3-1.5,vy:3+Math.random()*2,c:'#9fc3cc',t:0})}}
 /* ---------- the village: shoppers buy from the market tables, and a board asks for special orders ---------- */
 const shoppers=Array.from({length:7},(_,i)=>({look:i%3===2?'baker':'worker',col:shirts[(i*2+1)%6],x:31.7+i%4*6,z:63.4,hx:31.7+i%4*6,ry:Math.PI,v:0,ph:0,stack:[],cap:0,job:{item:[]},mode:'home',t:i*1.3,cd:0}));
@@ -882,7 +882,7 @@ function railStep(dt){const T0=S.train,r=rail;T0.next-=dt;
   else if(r.state==='here'){r.t-=dt;if(r.load.length>=r.size)r.t=Math.min(r.t,1.4);if(r.t<=0)railLeave()}
   else{r.v=Math.min(18,r.v+dt*2.4);r.z-=r.v*dt;if(r.z<-95)r.state='away'}
   if(r.state!=='away'){const busy=r.v>.5;if((r.puff-=dt)<0&&smoke.length<40){r.puff=busy?.11:.55;smoke.push({x:TRACK,y:3.1,z:-17+r.z,vz:busy?(r.state==='in'?1:-1)*r.v*.25:0,t:0,a:Math.random()*6})}
-    if(busy&&(r.chuff-=dt)<0){r.chuff=Math.max(.13,1.6/(r.v+1));if(near(hero,TRACK,-20+r.z,34))rustle(.11,420,.16,200)}}
+    if(busy&&(r.chuff-=dt)<0){r.chuff=Math.max(.13,1.6/(r.v+1));if(near(hero,TRACK,-20+r.z,34))snd('chuff',0,.9)}}
   for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.t+=dt/2.2;q.y+=dt*(1.7-q.t);q.z+=q.vz*dt;q.x+=dt*.5;if(q.t>=1)smoke.splice(i,1)}}
 function railLeave(){const r=rail,full=r.load.length>=r.size,v=r.worth();r.state='out';r.v=0;snd('whistle');
   if(v){S.train.n++;earn(v);for(let i=0;i<14;i++)flies.push({x:TRACK+Math.random(),y:1.5,z:-22+Math.random()*4,a:hero,t:-i*.12});snd('win');buzz(40);if(full)sparks(9.5,-20)}
@@ -1072,15 +1072,35 @@ addEventListener('keydown',e=>{if(e.code==='Escape')shop(false);if(km[e.code]){k
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy.id!==null&&up()});
 
 /* ---------- sound ---------- */
-let ac=null;function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
-function tone(f,d,type='sine',v=.12,at=0,to=f){if(!ac||S.mute||ac.state!=='running')return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
-let hiss=null;function rustle(d,f,v,to=f){if(!ac||S.mute||ac.state!=='running')return;if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const q=hiss.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}
-  const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=hiss;b.type='bandpass';b.Q.value=1.1;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.3);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(ac.destination);s.start(t,Math.random()*.2);s.stop(t+d)}
-const sc=[0,2,4,7,9];function snd(k,n=0){if(k==='swish')return rustle(.24,700,.16,2600);if(k==='hit')return rustle(.1,1500,.28,500);if(k==='cut'){rustle(.17,3400,.4,900);return tone(150+n*8,.09,'triangle',.16,0,70)}
-  if(k==='whistle')return[[622,0],[740,0],[932,.02]].forEach(([q,a])=>{tone(q,.35,'triangle',.07,a,q*1.01);tone(q,.9,'triangle',.08,.45+a,q*.97)});if(k==='bell')return[0,.28,.56].forEach(a=>tone(1320,.5,'sine',.12,a));
-  const f=b=>b*2**((sc[n%5|0]+12*Math.min(2,n/5|0))/12);
-  if(k==='pick')tone(f(330),.09,'triangle',.13,0,f(400));else if(k==='drop')tone(f(260),.08,'sine',.12,0,f(220));else if(k==='cash')tone(1050,.07,'square',.035,0,1500);else if(k==='pay')tone(f(300),.06,'triangle',.08);
-  else if(k==='win')[523,659,784,1047].forEach((q,i)=>tone(q,.22,'triangle',.16,i*.09))}
+let ac=null,out=null;function audio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
+    const lp=ac.createBiquadFilter(),co=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.8;lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.3;co.threshold.value=-20;co.ratio.value=5;out.connect(lp).connect(co).connect(ac.destination)}
+  if(ac.state==='suspended')ac.resume()}catch(e){}}
+/* every sound is worked out once from how the thing itself behaves: struck wood and metal ring at a few pitches and die away, leaves and steam are filtered noise */
+const ring=(o,R,at,modes,g=1)=>{for(const[f,d,a]of modes){const ph=Math.random()*.5,n=Math.min(o.length,(at+d*6)*R|0);for(let i=at*R|0;i<n;i++){const t=i/R-at;o[i]+=Math.sin(6.2832*f*t+ph)*Math.exp(-t/d)*a*g*Math.min(1,t*500)}}};
+const air=(o,R,at,len,f0,f1,g,shape=u=>Math.sin(u*3.1416)**2)=>{let l=0,b=0,p=0;const n=len*R|0,k0=at*R|0;for(let i=0;i<n&&k0+i<o.length;i++){const u=i/n,c=Math.min(.9,6.2832*(f0+(f1-f0)*u)/R);l+=c*b;b+=c*(Math.random()*2-1-l-1.1*b);p+=Math.min(.9,c*1.6)*(b-p);o[k0+i]+=p*g*shape(u)}}; // noise around a moving pitch
+const puff=u=>Math.min(1,u*14)*Math.exp(-u*5);
+const SND={ // [seconds, loudness, shortest gap between two, how to make it]
+  pick:[.16,.13,.075,(o,R,q)=>{ring(o,R,0,[[410*q,.022,1],[830*q,.012,.35]]);air(o,R,0,.05,900,500,.25,puff)}],
+  drop:[.24,.17,.075,(o,R,q)=>{ring(o,R,0,[[236*q,.034,1],[472*q,.022,.5],[1010*q,.01,.2]]);air(o,R,0,.05,500,250,.4,puff)}],
+  cash:[.4,.055,.1,(o,R,q)=>{for(const[a,g]of[[0,1],[.045,.6]])ring(o,R,a,[[1390*q,.05,1],[2230*q,.035,.5],[3170*q,.02,.22]],g)}],
+  pay:[.16,.1,.1,(o,R,q)=>{ring(o,R,0,[[255*q,.025,1],[520*q,.014,.35]]);air(o,R,0,.09,1500,900,.35,puff)}],
+  swish:[.3,.1,.1,(o,R,q)=>air(o,R,0,.28,340*q,850*q,1,u=>Math.sin(u**1.4*3.1416)**2)],
+  hit:[.2,.17,.06,(o,R,q)=>{air(o,R,0,.13,620*q,260,1,puff);ring(o,R,0,[[118*q,.03,.5]])}],
+  cut:[.36,.2,.06,(o,R,q)=>{for(let i=0;i<9;i++)air(o,R,.01+i*.017+Math.random()*.012,.045,2100*q+Math.random()*900,900,.6-i*.045,puff);ring(o,R,0,[[92*q,.05,.8]])}],
+  chop:[.32,.3,.06,(o,R,q)=>{ring(o,R,0,[[196*q,.05,1],[437*q,.03,.6],[1010*q,.012,.35]]);air(o,R,0,.05,1300,500,.7,puff)}],
+  timber:[1,.3,.2,(o,R,q)=>{ring(o,R,0,[[180*q,.05,1],[405*q,.03,.5]]);for(let i=0;i<16;i++)air(o,R,.1+i*.022+Math.random()*.02,.07,1300*q,600,.4,puff);ring(o,R,.55,[[64,.09,1.3]]);air(o,R,.55,.3,350,120,.9,puff)}],
+  splash:[.6,.2,.2,(o,R,q)=>{air(o,R,0,.4,1300*q,500,.9,puff);for(let i=0;i<4;i++)ring(o,R,.06+i*.07+Math.random()*.03,[[(420+i*90)*q,.022,.35]])}],
+  chuff:[.3,.2,.1,(o,R,q)=>air(o,R,0,.26,330*q,150,1,puff)],
+  bell:[3,.12,1,(o,R)=>{for(const a of[0,.75])ring(o,R,a,[[330,.55,.6],[660,.42,1],[786,.3,.45],[990,.2,.3],[1330,.14,.25]])}],
+  win:[1.7,.16,.4,(o,R)=>[261.6,329.6,392,523.3].forEach((f,i)=>ring(o,R,i*.1,[[f,.2,1],[f*2,.09,.12],[f*3.95,.03,.14]]))],
+  whistle:[2.2,.1,1,(o,R)=>{for(const[a,d]of[[0,.42],[.62,1.35]]){const n=d*R|0,k=a*R|0;for(const[f,g]of[[311,1],[370,.8],[466,.7],[554,.4]]){let ph=0;for(let i=0;i<n;i++){const t=i/R,e=Math.min(1,t/.09)*Math.min(1,(d-t)/.22);ph+=6.2832*f*(.965+.035*Math.min(1,t/.13)+.003*Math.sin(t*31))/R;o[k+i]+=(Math.sin(ph)+.16*Math.sin(ph*2)+.05*Math.sin(ph*3))*g*e*.32}}air(o,R,a,d,1100,1000,.22,u=>Math.min(1,u*9)*Math.min(1,(1-u)*5))}}]};
+const bank={},heat={},lastAt={};
+function voice(k,R){const[len,,,make]=SND[k],o=new Float32Array(len*R|0);make(o,R,.93+Math.random()*.14);let m=0;for(const v of o)m=Math.max(m,Math.abs(v));const f=.012*R|0;for(let i=0;i<o.length;i++)o[i]*=Math.min(1,(o.length-i)/f)/(m||1);return o}
+/* repeats are spaced out, vary a little and grow quieter, so a full pack sounds like a patter and not an alarm */
+function snd(k,n=0,vol=1){if(!ac||S.mute||ac.state!=='running'||!SND[k])return;const t=ac.currentTime,[,g,gap]=SND[k];if(t-(lastAt[k]??-9)<gap)return;
+  heat[k]=(heat[k]||0)*Math.exp(-(t-(lastAt[k]??t))*1.6)+1;lastAt[k]=t;
+  const l=bank[k]??=[],most=SND[k][0]>1?1:4;if(l.length<most){const o=voice(k,ac.sampleRate),b=ac.createBuffer(1,o.length,ac.sampleRate);b.copyToChannel(o,0);l.push(b)}
+  const s=ac.createBufferSource(),v=ac.createGain();s.buffer=l[Math.random()*l.length|0];s.playbackRate.value=most>1?.95+Math.random()*.1:1;v.gain.value=g*vol*Math.max(.3,1/(1+(heat[k]-1)*.16));s.connect(v).connect(out);s.start()}
 const buzz=n=>{try{if(!S.mute&&navigator.vibrate)navigator.vibrate(n)}catch(e){}};
 
 /* ---------- HUD, shop, save ---------- */
