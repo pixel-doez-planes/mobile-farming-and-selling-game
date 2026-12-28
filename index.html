@@ -490,7 +490,7 @@ worldParts.push([rbox(1.8,.12,8.2,.05),['#8f2a22',0,.5,.1],12,2.95,-24.2],[box(.
 const add=(parts,rs=true)=>{const m=new T.Mesh(merge(parts),mat);m.castShadow=true;m.receiveShadow=rs;scene.add(m);return m};
 add(worldParts);
 /* ---------- the valley: through the south gate and along the country road ---------- */
-const GATE=[7.6,39], ROADS=[[5.6,9.6,34,49],[-8,53,46,50],[20.3,24.3,49,124]], onRoad=a=>ROADS.some(q=>a.x>q[0]&&a.x<q[1]&&a.z>q[2]&&a.z<q[3]);
+const GATE=[7.6,39], ROADS=[[5.6,9.6,34,49],[-8,53,46,50],[20.3,24.3,49,124],[24,52.5,107.7,110.7]], onRoad=a=>ROADS.some(q=>a.x>q[0]&&a.x<q[1]&&a.z>q[2]&&a.z<q[3]);
 const V=[];{const dirt=['#a58a62',ROAD,1,0],edge=['#8d8a55',GRASS,1,0];
   for(const[a,b,c,d]of ROADS){V.push([box(b-a+.7,.02,d-c+.7),edge,(a+b)/2,.012,(c+d)/2],[box(b-a,.03,d-c),dirt,(a+b)/2,.022,(c+d)/2]);const tall=d-c>b-a;for(const o of[-.95,.95])V.push([box(tall?.5:b-a,.01,tall?d-c:.5),['#94794f',ROAD,1,0],(a+b)/2+(tall?o:0),.045,(c+d)/2+(tall?0:o)])}
   const n=worldParts.length;fence(-9.4,39,-9.4,128);fence(54,39,54,128);fence(-9.4,128,54,128);V.push(...worldParts.splice(n));
@@ -505,7 +505,7 @@ const valley=add(V);
 const posts=[];function post(x,z,lines){const w=3,h=.62*lines.length,c=document.createElement('canvas');c.width=384;c.height=80*lines.length;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;
   const paint=()=>{lines.forEach((l,i)=>{g.fillStyle='#6b4a30';g.fillRect(0,i*80,384,80);g.fillStyle='#e6d3a8';g.fillRect(5,i*80+5,374,70);g.fillStyle='#2b1a10';g.font='44px "Lilita One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(l,192,i*80+42,360)});t.needsUpdate=true};paint();posts.push(paint);
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));m.position.set(x,2+h/2,z);m.rotation.set(-.5,-.43,0,'YXZ');scene.add(m);add([[box(.16,2.1,.16),wood2,x,1.05,z+.1],[box(3.1,.1,.1),wood2,x,2,z+.08,0,-.43]])}
-post(11.6,44,['Valley road','Market →','← Windmill']);post(26.4,52.2-1.2,['Farms ↓','Pond ↓','Woods ↓']);post(18.6,88.8,['← Pond','Sawmill →']);
+post(11.6,44,['Valley road','Market →','← Windmill']);post(26.4,52.2-1.2,['Farms ↓','Pond ↓','Woods ↓']);post(18.6,88.8,['← Pond','Buffalo →']);post(26.3,106.6,['Woods →','Sawmill →']);
 const loco=add(model.loco),wagons=[0,1,2].map(()=>add(model.wagon));for(const m of[loco,...wagons]){m.visible=false;m.position.x=TRACK}
 const build={}; // things that appear when bought
 build.stand2=add(stall(-1,-6));build.stand3=add(stall(1,5));build.stand4=add(stall(1,20));
@@ -522,7 +522,7 @@ build.house=add([[box(5,3,3),'#fff0cf',14,1.5,13],[tube(0,4.2,2.6,4),['#6d4436',
   [box(1.1,1.9,.12),wood2,14,.95,14.54],[box(1.2,1.1,.08),'#fff',12.4,1.7,14.52],[box(1.2,1.1,.08),'#fff',15.6,1.7,14.52],[box(.9,.9,.12),'#7cc7f0',12.4,1.7,14.54],[box(.9,.9,.12),'#7cc7f0',15.6,1.7,14.54]]);
 build.house.position.set(7,0,5);
 /* workshops: goods go in on the left, come out on the right */
-const WORK={mill:{x:-2.8,z:55,in:['wheat'],out:'flour',add:40,time:3},oven:{x:12.4,z:74,in:['flour'],out:'bread',add:90,time:3.4},loom:{x:47.6,z:74,in:['wool','fleece'],out:'blanket',add:190,time:4},cream:{x:12.4,z:94,in:['milk','honey'],out:'icecream',add:150,time:3.6},saw:{x:47.6,z:94,in:['log'],out:'plank',add:75,time:2.6}};
+const WORK={mill:{x:-2.8,z:55,in:['wheat'],out:'flour',add:40,time:3},oven:{x:12.4,z:74,in:['flour'],out:'bread',add:90,time:3.4},loom:{x:47.6,z:74,in:['wool','fleece'],out:'blanket',add:190,time:4},cream:{x:12.4,z:94,in:['milk','honey'],out:'icecream',add:150,time:3.6},saw:{x:47.6,z:113,in:['log'],out:'plank',add:75,time:2.6}};
 for(const k in WORK){const{x,z}=WORK[k],t=(a,b)=>[[box(2.2,.7,.8),wood,a,.35,b],[box(2.4,.12,1),'#e8c98f',a,.76,b]];build[k]=add([...model['w_'+k].map(q=>{const v=[...q];v[2]=(v[2]||0)+x;v[4]=(v[4]||0)+z+3;return v}),...t(x-4.2,z+2.9),...t(x+4.2,z+2.7)])}
 const sails=add(model.w_sails);sails.position.set(-2.8,5.7,60.35);
 {const q=[],n=worldParts.length;for(let i=0;i<8;i++)q.push([box(2.05,.85,1.25),wood,30.5+i*2.05,.42,56],[box(2.07,.1,1.4),i%2?cloth('#e9e4d8'):cloth('#9c2f27'),30.5+i*2.05,.9,56]);
@@ -531,7 +531,7 @@ const sails=add(model.w_sails);sails.position.set(-2.8,5.7,60.35);
   [31,37,43,49].forEach((x,i)=>q.push(...model.cottage.map(p=>{const v=[...p];v[2]=(v[2]||0)+x;v[4]=(v[4]||0)+65.6;return v})));build.market=add(q)}
 build.field3=add([flat(12.6,11,'#9a6440',11.7,.03,61),...Array.from({length:9},(_,i)=>[box(12,.12,.35),'#87542f',11.7,.03,56.5+i*1.15])]);
 build.fish=add([...[[3.7,.2,3.1,94.2],[3.7,.2,3.1,91.2],[.2,3,1.3,92.7]].map(([w,d,a,b])=>[rbox(w,.25,d,.08),blue,a,.12,b]),[box(3.5,.05,2.9),'#9b7246',3.1,.03,92.7],[box(.6,.4,.45),wood2,-6,.2,92.6]]);
-build.pines=add([[box(21,.02,13),['#5b5236',SOIL,1,0],40.6,.015,117.8]]);
+build.pines=add([[33.4,115.6,3.9],[35.4,117.8,3.6],[32.6,119.6,3.6],[34.8,121.8,3.2],[36.4,114.9,2.5]].map(([x,z,q],i)=>[tube(q,q+.25,.02,26),['#5b5236',SOIL,1,0],x,.012+i*.002,z]));
 const rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(77);
 const trees=[]; // [x,z,size,land it covers]
 for(let z=-46;z<134;z+=4.6)for(let k=0;k<3;k++)trees.push([-20-k*5-rnd()*2.6,z+rnd()*3,.8+rnd()*.5]);
@@ -539,7 +539,7 @@ for(let x=-6;x<76;x+=4.4){if(x<0||x>14)trees.push([x+rnd()*2-(x<0?2:0),-18-rnd()
 for(let z=-46;z<134;z+=5)trees.push([65+rnd()*3,z+rnd()*2,.8+rnd()*.4]);
 // forest stands on land until it is bought
 const LAND={field2:[29.2,43.8,-14.4,-1.2],pigs:[-9.2,5.4,22.9,37.6],sheep:[9.8,24.4,22.9,37.6],ducks:[30.6,45.2,2.9,17.6],goats:[30.6,45.2,22.9,37.6],
-  mill:[-9,3.4,53.2,67.4],field3:[5,18.4,53.6,67.4],market:[28.4,53.6,53.2,69],bees:[-9.2,5.2,71.9,86.8],oven:[6.4,18.6,72.8,80],alpacas:[27.6,42,71.9,86.8],loom:[42.6,53.6,72.8,80],cream:[6.4,18.6,92.4,100],buffalo:[27.6,42,91.9,106.8],saw:[42.6,53.6,92.4,100],pines:[29,52.6,111,125]};
+  mill:[-9,3.4,53.2,67.4],field3:[5,18.4,53.6,67.4],market:[28.4,53.6,53.2,69],bees:[-9.2,5.2,71.9,86.8],oven:[6.4,18.6,72.8,80],alpacas:[27.6,42,71.9,86.8],loom:[42.6,53.6,72.8,80],cream:[6.4,18.6,92.4,100],buffalo:[27.6,42,91.9,106.8],saw:[42.6,53.6,111.6,119],pines:[28.6,39.4,111.6,125.4]};
 for(let x=-7.5;x<18;x+=2.9)for(let z=108;z<126;z+=2.9)trees.push([x+rnd()*.9,z+rnd()*.9,.7+rnd()*.3]); // old wood at the end of the valley
 for(const k in LAND){const[a,b,c,d]=LAND[k];for(let x=a+1.4;x<b-.8;x+=2.75)for(let z=c+1.3;z<d-.8;z+=2.6)trees.push([x+rnd()*.7,z+rnd()*.7,.55+rnd()*.25,k])}
 // each new plot has the same plan: field at the front, pen, trough and a tray for the goods
@@ -641,7 +641,9 @@ function runBelt(dt){const v=beltV();beltOff=(beltOff+v*dt)%.45;
 const HP={wheat:2,carrot:3,cabbage:3,sunflower:4,pumpkin:5,clover:4,barley:4,beet:6,log:8}; // how many plain scythe strokes each crop takes
 const plants=[];
 const sow=(k,need,x,z,nc,nr,dx,dz)=>{for(let c=0;c<nc;c++)for(let r=0;r<nr;r++)plants.push({k,need,x:x+c*dx+rnd()*.22,z:z+r*dz+rnd()*.2,g:1,hp:HP[k],hit:-9,dir:0,a:rnd()*6})};
-sow('wheat',null,11.7,-13.1,14,9,.92,1.02);sow('wheat','field2',30.2,-13.1,14,9,.95,1.02);for(const o of PLOT)sow(o.crop,o.k,o.x+1.4,o.z+8.2,11,5,1.12,1.25);sow('wheat','field3',6.4,56.5,12,9,.92,1.02);sow('log','pines',32,113.4,7,4,2.85,2.8);
+sow('wheat',null,11.7,-13.1,14,9,.92,1.02);sow('wheat','field2',30.2,-13.1,14,9,.95,1.02);for(const o of PLOT)sow(o.crop,o.k,o.x+1.4,o.z+8.2,11,5,1.12,1.25);sow('wheat','field3',6.4,56.5,12,9,.92,1.02);
+// the woods: a tight, uneven clump, no two trees the same size and no rows
+{const l=[];for(let k=0;l.length<40&&k<9000;k++){const x=29.6+rnd()*8.9,z=112.6+rnd()*12,a=Math.atan2(z-118.6,x-34),d=Math.hypot((x-34)/4.5,(z-118.6)/6);if(d<.86+.14*Math.sin(a*3+1)&&l.every(q=>Math.hypot(q[0]-x,q[1]-z)>1+q[2]*.4)){const q=rnd();l.push([x,z,q]);plants.push({k:'log',need:'pines',x,z,g:1,hp:HP.log,hit:-9,dir:0,a:rnd()*6,q:.72+q*.55})}}}
 const plantOn=p=>!p.need||has(p.need);
 
 /* ---------- things to buy ---------- */
@@ -692,9 +694,9 @@ const pads=[
  {k:'ovenH',n:'Flour carrier',i:'worker',cost:2200,x:12.4,z:81.6,req:'oven',job:{item:['flour'],from:'millOut',to:'ovenIn'}},
  {k:'bees',n:'Clover and beehives',i:'hive',cost:5000,x:-2,z:70,req:'market'},
  {k:'beesH',n:'Beekeeper',i:'worker',cost:3500,plot:4,req:'bees'},
- {k:'saw',n:'Sawmill',i:'saw',cost:6000,x:47.6,z:90.8,req:'market'},
- {k:'pines',n:'Pine woods',i:'log',cost:2500,x:40.6,z:109.2,req:'saw'},
- {k:'lumber',n:'Lumberjack',i:'worker',cost:4000,x:47.6,z:101.6,req:'pines',job:{item:['log'],from:'field',to:'sawIn'}},
+ {k:'saw',n:'Sawmill',i:'saw',cost:6000,x:47.6,z:109.2,req:'market'},
+ {k:'pines',n:'Pine woods',i:'log',cost:2500,x:34,z:109.2,req:'saw'},
+ {k:'lumber',n:'Lumberjack',i:'worker',cost:4000,x:47.6,z:120.6,req:'pines',job:{item:['log'],from:'field',to:'sawIn'}},
  {k:'alpacas',n:'Barley and alpacas',i:'alpaca',cost:9000,x:33,z:70,req:'bees'},
  {k:'alpacasH',n:'Alpaca feeder',i:'worker',cost:6000,plot:5,req:'alpacas'},
  {k:'cream',n:'Ice cream dairy',i:'cream',cost:11000,x:12.4,z:90.6,req:'bees'},
@@ -704,7 +706,7 @@ const pads=[
  {k:'cartB',n:'Second market cart',i:'cart',look:'worker',cost:9000,x:38,z:51.2,req:'alpacas',sp:4.8,cap:16,job:{item:VGOODS.slice(1),from:'best',to:'market'}},
  {k:'buffalo',n:'Beets and water buffalo',i:'buffalo',cost:20000,x:33,z:90,req:'loom'},
  {k:'buffaloH',n:'Buffalo feeder',i:'worker',cost:11000,plot:6,req:'buffalo'},
- {k:'mill2',n:'More millstones',i:'mill',cost:4000,x:-2.8,z:51.5,req:'oven'},{k:'oven2',n:'Second oven',i:'oven',cost:8000,x:12.4,z:71,req:'mill2'},{k:'saw2',n:'Second saw',i:'saw',cost:12000,x:47.6,z:90.8,req:'lumber'},
+ {k:'mill2',n:'More millstones',i:'mill',cost:4000,x:-2.8,z:51.5,req:'oven'},{k:'oven2',n:'Second oven',i:'oven',cost:8000,x:12.4,z:71,req:'mill2'},{k:'saw2',n:'Second saw',i:'saw',cost:12000,x:47.6,z:109.2,req:'lumber'},
  {k:'cream2',n:'Second churn',i:'cream',cost:18000,x:12.4,z:90.6,req:'creamH'},{k:'loom2',n:'Second loom',i:'loom',cost:24000,x:47.6,z:71,req:'loomH'}];
 for(const p of pads)if(p.plot!==undefined){const o=PLOT[p.plot];p.x=o.x+2.3;p.z=o.z+5.9;p.job={item:[o.crop],from:'field',to:o.k+'In'}}
 for(const p of pads){if(p.z>45&&p.cost>=3000)p.cost*=2;const c=p.cost*(1+p.cost/500)**.62,u=10**Math.max(0,Math.floor(Math.log10(c))-1);p.cost=Math.round(c/u)*u} // prices climb faster the deeper into the farm you are
@@ -743,7 +745,7 @@ const falls=[],drops=[],CHAFF={wheat:['#e2c277','#c79f4f','#f0dba0'],carrot:['#5
 let shake=0,gain=0,gainT=9,cutAt=-9,near0=1;
 const calm=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function chaff(p,n,dir,pow){const c=CHAFF[p.k];for(let i=0;i<n&&bits.length<290;i++){const a=dir+(Math.random()-.5)*1.8,v=pow*(.5+Math.random());bits.push({x:p.x+(Math.random()-.5)*.4,y:.3+Math.random()*.7,z:p.z+(Math.random()-.5)*.4,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:1.8+Math.random()*3.4,c:c[i%3],t:Math.random()*3,air:p.k==='wheat'?.45:.8,s:.6+Math.random()*.9})}}
-function fell(p,dir,n){p.g=0;p.hp=HP[p.k];falls.push({k:p.k,x:p.x,z:p.z,a:p.a,dir,t:0});chaff(p,n,dir,2.6)}
+function fell(p,dir,n){p.g=0;p.hp=HP[p.k];falls.push({q:p.q||1,k:p.k,x:p.x,z:p.z,a:p.a,dir,t:0});chaff(p,n,dir,2.6)}
 /* one stroke: wind up, sweep, follow through. Damage lands mid-sweep on everything in the arc. */
 function mow(a,dt){
   const lv=a.you?S.up.scythe:lvl(a),R0=a.you?1.7+lv*.17:1.3+lv*.05,pw=a.you?1+lv*.5:1+lv*.25,T0=a.you?.46/(1+lv*.05):.75/(1+lv*.08);
@@ -996,7 +998,7 @@ const BARE=[[-5.9,.1,-14.6,-1.3],[10.9,24.6,-14.6,-3],[-40,-9.6,-80,80],[54.6,94
 function grassy(x,z){if(BARE.some(q=>inR({x,z},q)))return false;
   for(const o of solid)if((!o.need||has(o.need))&&!o.lock&&!o.wild&&inR({x,z},o.r,.1))return false;for(const k in st)if(st[k].on()&&inR({x,z},st[k].r,.3))return false;
   for(const p of pads)if(padOpen(p)&&Math.abs(x-p.x)<1.6&&Math.abs(z-p.z)<1.8)return false;for(const c of CASH)if((!c.need||has(c.need))&&inR({x,z},c.r,.3))return false;
-  if(has('field2')&&x>29.2&&x<43.8&&z<-3||has('field3')&&x>5.2&&x<18.2&&z>55&&z<67||has('pines')&&x>30&&x<51.3&&z>111)return false;for(const o of PLOT)if(has(o.k)&&x>o.x+.4&&x<o.x+13.9&&z>o.z+7.3&&z<o.z+14.4)return false;return true}
+  if(has('field2')&&x>29.2&&x<43.8&&z<-3||has('field3')&&x>5.2&&x<18.2&&z>55&&z<67||has('pines')&&x>29.6&&x<39&&z>111.8&&z<125.2)return false;for(const o of PLOT)if(has(o.k)&&x>o.x+.4&&x<o.x+13.9&&z>o.z+7.3&&z<o.z+14.4)return false;return true}
 function meadow(){const n=Object.keys(S.built).length;if(n!==bareN){bare.clear();bareN=n}
   const g=.8,a=Math.floor(look.x/g),b=Math.floor(look.z/g);
   for(let i=a-19;i<a+22;i++)for(let j=b-26;j<b+15;j++){const x=(i+hsh(i,j,1))*g,z=(j+hsh(i,j,2))*g;if(!vis(x,z,.3))continue;const k=i*1000+j;let ok=bare.get(k);if(ok===undefined)bare.set(k,ok=grassy(x,z));
@@ -1011,11 +1013,11 @@ function draw(dt){
   if(level>2)meadow();
   trees.forEach(t=>!(t[3]&&has(t[3]))&&vis(t[0],t[1],4.5)&&put('tree',mx(t[0],0,t[1],t[2]*9,t[2]*1.15)));
   for(const p of plants)if(plantOn(p)&&vis(p.x,p.z,p.k==='log'?4:2)){const d=near(hero,p.x,p.z,1.1)?Math.sin(time*18+p.a)*.05:Math.sin(time*1.5+p.a)*.03,s=.18+.82*Math.min(1,p.g*1.1);const ht=time-p.hit;if(ht<.4){ // struck: bends away from the blade and springs back
-      const w=Math.exp(-ht*9)*Math.cos(ht*30)*.75,sq=1+Math.exp(-ht*12)*.16,m=mx(p.x,0,p.z,p.dir,sq*1.12,w,0,1.12/sq);m3.copy(m).multiply(mx(0,0,0,p.a-p.dir));
+      const w=Math.exp(-ht*9)*Math.cos(ht*30)*.75,sq=(1+Math.exp(-ht*12)*.16)*(p.q||1),m=mx(p.x,0,p.z,p.dir,sq*1.12,w,0,1.12*(p.q||1)**2/sq);m3.copy(m).multiply(mx(0,0,0,p.a-p.dir));
       if(p.k!=='wheat')put('p_'+p.k,m3);else{put('stalk',m3,tint.copy(gold));put('ears',m3)}continue}
-    if(p.k!=='wheat'){put('p_'+p.k,mx(p.x,0,p.z,p.k==='sunflower'?yaw+d*3:p.a,p.g>=1?1.12:.15+p.g*.75,0,d));continue}const G0=p.g*p.g;put('stalk',mx(p.x,0,p.z,p.a,s*1.12,0,d),tint.copy(green).lerp(gold,G0));if(p.g>.7)put('ears',mx(p.x,0,p.z,p.a,1.12*(p.g>=1?1:(p.g-.7)/.3),0,d))}
+    if(p.k!=='wheat'){put('p_'+p.k,mx(p.x,0,p.z,p.k==='sunflower'?yaw+d*3:p.a,(p.g>=1?1.12:.15+p.g*.75)*(p.q||1),0,d));continue}const G0=p.g*p.g;put('stalk',mx(p.x,0,p.z,p.a,s*1.12,0,d),tint.copy(green).lerp(gold,G0));if(p.g>.7)put('ears',mx(p.x,0,p.z,p.a,1.12*(p.g>=1?1:(p.g-.7)/.3),0,d))}
   for(let i=falls.length-1;i>=0;i--){const f=falls[i];f.t+=dt/.55;if(f.t>=1){falls.splice(i,1);continue}
-    const t=f.t,u=t*(2-t),y=Math.sin(t*3.14)*.45,k=t<.6?1.12:1.12*(1-(t-.6)/.4);m3.copy(mx(f.x+Math.sin(f.dir)*u*.8,y,f.z+Math.cos(f.dir)*u*.8,f.dir,Math.max(.01,k),u*1.75)).multiply(mx(0,0,0,f.a));
+    const t=f.t,u=t*(2-t),y=Math.sin(t*3.14)*.45,k=t<.6?1.12:1.12*(1-(t-.6)/.4);m3.copy(mx(f.x+Math.sin(f.dir)*u*.8,y,f.z+Math.cos(f.dir)*u*.8,f.dir,Math.max(.01,k*f.q),u*1.75)).multiply(mx(0,0,0,f.a));
     if(f.k==='wheat'){put('stalk',m3,tint.copy(gold));put('ears',m3)}else put('p_'+f.k,m3)}
   for(const d of drops)if(d.t<26||Math.sin(d.t*18)>0)put(d.k,mx(d.x,d.y,d.z,d.r+(d.y>.05?d.t*7:0),1.15));
   for(let i=0;i<prod[0].n();i++){const q=henAt(i),w=prod[0].w[i],p=w.on?Math.max(0,Math.sin(time*9+i))*.45:0,m=mx(q[0],q[1]+.08,q[2],Math.sin(time*.7+i*2)*.25,w.on&&w.t>.85?1.15:1,p);put('hen'+S.hens[i],m)}

@@ -17,8 +17,8 @@ android {
         minSdk 26
         targetSdk 36
         // raise versionCode by one for every build you hand out
-        versionCode 6
-        versionName '1.4'
+        versionCode 7
+        versionName '1.4.1'
     }
     signingConfigs {
         if (keyFile.exists()) release {
