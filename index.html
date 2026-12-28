@@ -427,6 +427,7 @@ const caps={arrow:1,axe:3,rod:2,bob:2,bee:40,hive:12,alpaca:12,buffalo:12,clover
 /* breeds of the other animals, everyday to rare; each one's goods are worth twice the last */
 const BREED={cow:['Holstein','Brown Swiss','Jersey','Dutch Belted'],pig:['Large White','Duroc','Hampshire','Mangalica'],sheep:['Suffolk','Merino','Black Welsh','Jacob'],duck:['Pekin','Khaki Campbell','Cayuga','Rouen'],goat:['Saanen','Toggenburg','Golden Guernsey','Anglo-Nubian'],hive:['Carniolan','Italian','Buckfast','Caucasian'],alpaca:['Huacaya','Suri','Paco-vicuña','Vicuña'],buffalo:['Mediterranean','Murrah','Nili-Ravi','Jafarabadi']};
 for(const k in BREED)for(let i=1;i<4;i++)caps[k+i]=caps[k];
+for(const k of'egg milk cake truffle wool pillow cheese flour bread honey fleece mozzarella blanket plank fish icecream'.split(' '))caps[k]+=260; // room for a long train and a stocked platform
 const tinted={egg:1,arm:1,stalk:1,tbody:1}, inst={}, D=new T.Matrix4();
 for(const k in caps){
   const g=merge(model[k],{tbody:.24,egg:.5}[k]), m=inst[k]=new T.InstancedMesh(g,tinted[k]?matTint:k==='tree'||k==='tuft'||k==='scythe'?matLeaf:mat,caps[k]);
@@ -495,6 +496,7 @@ worldParts.push(...stall(-1,5));
 // railway: comes in from the north and ends at the buffers beside the coop
 const TRACK=5.9;worldParts.push([box(3,.08,76),['#7c776d',ROAD,1,0],TRACK,.02,-53.6],[box(4.9,.14,16),['#a9a59b',ROAD,.9,0],10.4,.02,-23],[box(.22,.03,16),'#e8c02e',8.3,.095,-23],[box(1.9,.34,.24),['#8f2a22',0,.5,0],TRACK,1,-15.75]);
 for(const x of[-.55,.55])worldParts.push([box(.1,.12,76),steel('#a8aeb2',.25),TRACK+x,.2,-53.6],[box(.16,1.1,.5),'#444',TRACK+x*1.1,.5,-15.9]);
+for(let i=0;i<4;i++)worldParts.push([box(1.05,.07,2.1),wood,11.5,.14,-25.5+i*2.3]);
 for(let z=-90;z<-16;z+=.75)worldParts.push([box(1.9,.1,.3),wood2,TRACK,.1,z]);
 for(const z of[-27.5,-24.2,-20.9])worldParts.push([tube(.06,.07,2.9,8),'#3a6a99',12.4,1.45,z]);
 worldParts.push([rbox(1.8,.12,8.2,.05),['#8f2a22',0,.5,.1],12,2.95,-24.2],[box(.5,.08,2.4),wood,12.3,.5,-22.6],[box(.4,.45,.12),wood2,12.3,.25,-23.6],[box(.4,.45,.12),wood2,12.3,.25,-21.6]);
@@ -517,7 +519,7 @@ const posts=[];function post(x,z,lines){const w=3,h=.62*lines.length,c=document.
   const paint=()=>{lines.forEach((l,i)=>{g.fillStyle='#6b4a30';g.fillRect(0,i*80,384,80);g.fillStyle='#e6d3a8';g.fillRect(5,i*80+5,374,70);g.fillStyle='#2b1a10';g.font='44px "Lilita One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(l,192,i*80+42,360)});t.needsUpdate=true};paint();posts.push(paint);
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));m.position.set(x,2+h/2,z);m.rotation.set(-.5,-.43,0,'YXZ');scene.add(m);add([[box(.16,2.1,.16),wood2,x,1.05,z+.1],[box(3.1,.1,.1),wood2,x,2,z+.08,0,-.43]])}
 post(11.6,44,['Valley road','Market →','← Windmill']);post(26.4,52.2-1.2,['Farms ↓','Pond ↓','Woods ↓']);post(18.6,88.8,['← Pond','Buffalo →']);post(26.3,106.6,['Woods →','Sawmill →']);
-const loco=add(model.loco),wagons=[0,1,2].map(()=>add(model.wagon));for(const m of[loco,...wagons]){m.visible=false;m.position.x=TRACK}
+const loco=add(model.loco),wagons=[0,1,2,3,4,5,6].map(()=>add(model.wagon));for(const m of[loco,...wagons]){m.visible=false;m.position.x=TRACK}
 const build={}; // things that appear when bought
 build.stand2=add(stall(-1,-6));build.stand3=add(stall(1,5));build.stand4=add(stall(1,20));
 for(const k in MACH){build[k]=add(MACH[k].p);build[k].position.set(BX,0,MACH[k].z)}
@@ -675,7 +677,7 @@ for(const k in st){const s=st[k];s.id=k;s.s={};s.take.forEach(i=>s.s[i]=[]);s.c=
   if(s.ico){const w=s.r[1]-s.r[0],d=s.r[3]-s.r[2],g=s.sg=sign(w,d,w>8?1400:256,0),x=g.x,W=g.c.width,H=g.c.height;g.m.position.set(s.c[0],.1,s.c[1]);
     x.strokeStyle='#fff';x.lineWidth=11;x.lineCap='round';x.setLineDash([30,25]);rr(x,12,12,W-24,H-24,34);x.stroke();x.globalAlpha=.9;
     const q=Math.min(W,H)*(s.ico2?.44:.6);if(s.ico2){x.drawImage(icon[s.ico],W/2-q,H/2-q/2,q,q);x.drawImage(icon[s.ico2],W/2,H/2-q/2,q,q)}else x.drawImage(icon[s.ico],W/2-q/2,H/2-q/2,q,q)}}
-for(const k of['train','crateW','crateE']){const was=st[k].on;st[k].on=()=>rail.open()&&was()}
+for(const k of['train','crateW','crateE']){const was=st[k].on;st[k].on=()=>S.taught&&was()}
 const CASH=[{r:[-7.8,-5,8.2,10.6],c:[-6.4,9.4],at:grid(-7.3,.1,8.6,4,4,.62,.5,.14),pile:[]},{r:[49.6,52.4,10.2,12.6],c:[51,11.4],at:grid(50.1,.1,10.6,4,4,.62,.5,.14),pile:[],need:'stand3'},{r:[46.7,49.5,52.8,55.2],c:[48.1,54],at:grid(47.2,.1,53.2,4,4,.62,.5,.14),pile:[],need:'market'}], cashZ=CASH[0];
 for(const c of CASH){const g=c.sg=sign(2.8,2.4,256,0),x=g.x;g.m.position.set(c.c[0],.1,c.c[1]);x.fillStyle='#2f8f2a';rr(x,8,8,240,203,34);x.globalAlpha=.55;x.fill();x.globalAlpha=1;x.strokeStyle='#fff';x.lineWidth=11;x.lineCap='round';x.setLineDash([30,25]);rr(x,12,12,232,195,34);x.stroke()}
 
@@ -793,12 +795,12 @@ chain(9,6,[['cowsF','Milking machine','cow',4500,'drone'],['cowsQ','Chilled milk
 chain(1.7,-3.4,[['coop2','Heat lamps','hen',18000,'star'],['coop3','Grain silo','wheat',32000]]);
 chain(10.6,15,[['kitchen2','Second cake oven','cake',5000,'caker'],['kitchen3','Fan ovens','cake',9000],['kitchen4','Fresh cream icing','cake',16000]]);
 chain(-3.2,6.2,[['deal1','Price board','stall',2500,'cashier'],['deal2','Weighing scales','stall',9000],['deal3','Card machine','cash',24000]]);
-chain(7,-8.4,[['rail1','Bigger wagons','train',4000,'tractor'],['rail2','Loading crane','train',11000],['rail3','Station clock','train',22000]]);
+chain(7,-8.4,[['rail1','Two more wagons','train',4000,'tractor'],['rail2','Loading crane','train',11000],['rail3','Station clock','train',22000]]);
 chain(21,13.5,[['house2','Farm office','house',80000,'house'],['house3','Tool shed','bag',100000],['house4','Solar panels','house',125000]]);
 // what each sign does, in a few words under its name
 const DOES={cartC:'Hauls more goods',cartD:'Hauls more goods',belt1:'Belt runs faster',belt2:'Belt runs faster',belt3:'Belt runs faster',belt4:'Belt runs faster',belt5:'Belt runs faster',washer:'Eggs worth 25% more',painter:'Eggs worth 50% more',star:'Eggs worth double',pines2:'16 more trees',pines3:'Trees grow back faster',lumber2:'Brings more logs',fish2:'Fish bite faster',fish3:'Fish worth 50% more',market2:'5 more people buy',market3:'Market pays 25% more'};
 for(const o of PLOT)Object.assign(DOES,{[o.k+'W']:'Crop grows 50% faster',[o.k+'F']:'Animals work 50% faster',[o.k+'Q']:'Goods worth 50% more'});
-Object.assign(DOES,{waterW:'Wheat grows 50% faster',cowsF:'Cows work 50% faster',cowsQ:'Milk worth 50% more',coop2:'Hens lay 50% faster',coop3:'Another 50% faster',kitchen2:'Bakes twice as much',kitchen3:'Bakes 50% faster',kitchen4:'Cakes worth 50% more',deal1:'Trucks pay 15% more',deal2:'Another 15% more',deal3:'Another 15% more',rail1:'Train holds 35 more',rail2:'Train pays 25% more',rail3:'Comes a minute sooner',house2:'All money up 10%',house3:'Helpers carry 6 more',house4:'Everything 20% faster'});
+Object.assign(DOES,{waterW:'Wheat grows 50% faster',cowsF:'Cows work 50% faster',cowsQ:'Milk worth 50% more',coop2:'Hens lay 50% faster',coop3:'Another 50% faster',kitchen2:'Bakes twice as much',kitchen3:'Bakes 50% faster',kitchen4:'Cakes worth 50% more',deal1:'Trucks pay 15% more',deal2:'Another 15% more',deal3:'Another 15% more',rail1:'Train holds 126 more',rail2:'Train pays 25% more',rail3:'Comes a minute sooner',house2:'All money up 10%',house3:'Helpers carry 6 more',house4:'Everything 20% faster'});
 for(const k in WORK)Object.assign(DOES,{[k+2]:'Makes twice as much',[k+3]:'Works 50% faster',[k+4]:items[WORK[k].out].n+' worth 50% more',[k+5]:'Makes half as much again'});
 for(const p of pads)p.d=DOES[p.k];
 for(const p of pads)if(p.plot!==undefined){const o=PLOT[p.plot];p.x=o.x+2.3;p.z=o.z+5.9;p.job={item:[o.crop],from:'field',to:o.k+'In'}}
@@ -839,7 +841,7 @@ function walk(a,dx,dz,sp,dt){ // dx,dz unit-ish
 }
 /* ---------- scythe ---------- */
 const falls=[],drops=[],CHAFF={wheat:['#e2c277','#c79f4f','#f0dba0'],carrot:['#5f8f35','#7fae48','#d9691e'],cabbage:['#a9c878','#6f9640','#cfe0a8'],sunflower:['#e8ab1c','#6f9640','#5a3a1c'],pumpkin:['#dd8128','#5b6a30','#f0b060'],clover:['#c06a93','#5f8238','#7d9c4c'],barley:['#dcc68a','#b98f4a','#cbb06a'],beet:['#8a2340','#5f8238','#6a5a34'],log:['#c79d68','#8a6a45','#38582f']};
-let shake=0,gain=0,gainT=9,cutAt=-9,near0=1;
+let still=0,shake=0,gain=0,gainT=9,cutAt=-9,near0=1;
 const calm=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function chaff(p,n,dir,pow){const c=CHAFF[p.k];for(let i=0;i<n&&bits.length<290;i++){const a=dir+(Math.random()-.5)*1.8,v=pow*(.5+Math.random());bits.push({x:p.x+(Math.random()-.5)*.4,y:.3+Math.random()*.7,z:p.z+(Math.random()-.5)*.4,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:1.8+Math.random()*3.4,c:c[i%3],t:Math.random()*3,air:p.k==='wheat'?.45:.8,s:.6+Math.random()*.9})}}
 function fell(p,dir,n){p.g=0;p.hp=HP[p.k];falls.push({q:p.q||1,k:p.k,x:p.x,z:p.z,a:p.a,dir,t:0});chaff(p,n,dir,2.6)}
@@ -883,9 +885,9 @@ function act(a,dt){
   for(const id in st){const s=st[id];if(!s.on()||!inR(a,!a.you&&s.back||s.r,.1))continue;
     if(s.kind==='fish')continue;
     if(s.kind==='order'){const o=S.order;if(!a.you||!o)continue;const i=a.stack.findIndex(e=>e.k===o.k);if(i<0)continue;const e=a.stack.splice(i,1)[0];o.got++;o.val+=e.v||items[e.k].price;a.cd=.06/quick();snd('drop',o.got);buzz('tick');flies.push({k:e.k,x:a.x,y:1.4,z:a.z,to:[51.5,1.6,56.3],t:0});if(o.got>=o.n)orderDone();else drawBoard();return}
-    if(s.kind==='rail'){const i=a.you||a.dest===id?a.stack.findLastIndex(e=>items[e.k].price):-1;if(i<0||rail.load.length>=rail.size)continue;
-      const e=a.stack.splice(i,1)[0];rail.load.push({...e,x:a.x,y:(a.fly?3:1)+i*.2,z:a.z,t:0});a.cd=a.you?.045/quick():.1;if(a.you){snd('drop',rail.load.length);buzz('tick')}return}
-    if(s.kind==='crate'){const held=a.you?a.stack.filter(e=>items[e.k].price).length:0,spare=a.you&&!room?a.stack.findIndex(e=>crops[e.k]):-1;if(!a.you||(!room&&spare<0)||held>=rail.size-rail.load.length)continue;
+    if(s.kind==='rail'){const i=a.you||a.dest===id?a.stack.findLastIndex(e=>items[e.k].price):-1;if(i<0)continue;const now=rail.open()&&rail.load.length<rail.size;if(!now&&!a.you)continue;
+      const e=a.stack.splice(i,1)[0],to=now?rail.load:rail.yard;if(!now&&!to.length)note('These goods wait here for the next train',5);to.push({...e,x:a.x,y:(a.fly?3:1)+i*.2,z:a.z,t:0});a.cd=a.you?.045/quick():.1;if(a.you){snd('drop',to.length);buzz('tick')}return}
+    if(s.kind==='crate'){const spare=a.you&&!room?a.stack.findIndex(e=>crops[e.k]):-1;if(!a.you||(!room&&spare<0)||(!rail.open()&&still<.45))continue; // between trains you have to stop here, so walking past takes nothing
       let from=null,best=-1;for(const o of s.from)if(st[o].on())for(const k of GOODS){const l=st[o].s[k],e=l[l.length-1],v=e?e.v||items[k].price:-1;if(v>best){best=v;from=[o,k]}}
       if(!from)continue;const l=st[from[0]].s[from[1]],e=l.pop(),q=st[from[0]].slot[e.k](l.length);if(spare>=0)a.stack.splice(spare,1);a.stack.push({...e,x:q[0],y:q[1],z:q[2],t:0});a.cd=.045/quick();snd('pick',a.stack.length);buzz('tick');return}
     if(s.kind==='out'){const l=s.s[s.take[0]];const spare=a.you&&!room&&!crops[s.take[0]]?a.stack.findIndex(e=>crops[e.k]):-1; // a full pack swaps out free crops, so they never blocks goods
@@ -987,15 +989,19 @@ const orderX=()=>3+S.up.order*.5;
 function orderDone(){const v=money(S.order.val*orderX()*(1+S.up.price*.2));S.orders=(S.orders|0)+1;earn(v);sparks(51.5,55);snd('win');buzz('win');for(let i=0;i<10;i++)flies.push({x:51.5,y:1.6,z:56,a:hero,t:-i*.1});note('Village order done! It paid $'+fmt(v),6);S.order=null;save()}
 /* ---------- the goods train: every ten minutes of play ---------- */
 const EVERY=600, STAY=120, every=()=>Math.max(300,600-pk('line')*60-(has('rail3')?60:0));
-const rail={state:'away',z:-95,v:0,t:0,load:[],size:0,puff:0,chuff:0,open(){return this.state==='here'},
+const rail={state:'away',z:-95,v:0,t:0,load:[],size:0,puff:0,chuff:0,yard:[],mv:0,open(){return this.state==='here'},
   worth(){return money(this.load.reduce((n,e)=>n+(e.v||items[e.k].price),0)*1.5*(1+S.up.price*.2)*(1+S.up.rail*.1)*(has('rail2')?1.25:1)*(this.load.length>=this.size?1.5:1))}};
+// each wagon holds 63. The train grows with the farm. Goods left on the platform wait in rail.yard, as many as you like, and load by themselves
+const HOLD=63, trainSize=()=>HOLD*(1+Math.min(4,Object.keys(S.built).length/8|0)+(has('rail1')?2:0));
+const yardAt=i=>[11.3+(i%2)*.42,.2+(i/34|0)*.36,-26.5+((i>>1)%17)*.54], YARD=102, yardTag=tag(128,56,1.3,.57);
 const smokeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');for(let i=0;i<9;i++){const a=i*.7,q=i?11:0,X=32+Math.cos(a)*q,Y=32+Math.sin(a)*q,g=x.createRadialGradient(X,Y,1,X,Y,19);g.addColorStop(0,'#ffffff55');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,64,64)}return new T.CanvasTexture(c)})();
 const puffs=Array.from({length:40},()=>{const q=new T.Sprite(new T.SpriteMaterial({map:smokeTex,color:'#d6d4ce',transparent:true,depthWrite:false}));q.visible=false;scene.add(q);return q});
 const smoke=[];let noteT=-1,noteX='';const note=(x,t=5)=>{noteX=x;noteT=time+t}, clock=t=>{t=Math.max(0,Math.ceil(t));return(t/60|0)+':'+String(t%60).padStart(2,'0')};
 function railStep(dt){const T0=S.train,r=rail;T0.next-=dt;
-  if(r.state==='away'){if(T0.next<=0){T0.next=every();r.state='in';r.z=-95;r.load=[];r.size=20+Math.round(Math.min(38,Object.keys(S.built).length)*2.5)+(has('rail1')?35:0);snd('whistle');note('A train is coming to the station',6)}}
-  else if(r.state==='in'){r.v=Math.min(16,-r.z*.8+.3);r.z+=r.v*dt;if(r.z>-.03){r.z=0;r.v=0;r.state='here';r.t=STAY;snd('bell');buzz('bell');note('The train is here! Fill it with your goods',7)}}
-  else if(r.state==='here'){r.t-=dt;if(r.load.length>=r.size)r.t=Math.min(r.t,1.4);if(r.t<=0)railLeave()}
+  if(r.state==='away'){if(T0.next<=0){T0.next=every();r.state='in';r.z=-95;r.load=[];r.size=trainSize();snd('whistle');note('A train is coming to the station',6)}}
+  else if(r.state==='in'){r.v=Math.min(16,-r.z*.8+.3);r.z+=r.v*dt;if(r.z>-.03){r.z=0;r.v=0;r.state='here';r.t=STAY;snd('bell');buzz('bell');note(r.yard.length?'The train is here! Your goods are being loaded':'The train is here! Fill it with your goods',7)}}
+  else if(r.state==='here'){r.t-=dt;r.mv=Math.min(4,r.mv+dt*70);while(r.mv>=1&&r.yard.length&&r.load.length<r.size){r.mv--;const q=yardAt(Math.min(YARD,r.yard.length)-1);r.load.push({...r.yard.pop(),x:q[0],y:q[1],z:q[2],t:0});if(near(hero,TRACK,-22,14))snd('drop',r.load.length)}
+    if(r.load.length>=r.size)r.t=Math.min(r.t,1.4);if(r.t<=0)railLeave()}
   else{r.v=Math.min(18,r.v+dt*2.4);r.z-=r.v*dt;if(r.z<-95)r.state='away'}
   if(r.state!=='away'){const busy=r.v>.5;if((r.puff-=dt)<0&&smoke.length<40){r.puff=busy?.11:.55;smoke.push({x:TRACK,y:3.1,z:-17+r.z,vz:busy?(r.state==='in'?1:-1)*r.v*.25:0,t:0,a:Math.random()*6})}
     if(busy&&(r.chuff-=dt)<0){r.chuff=Math.max(.13,1.6/(r.v+1));if(near(hero,TRACK,-20+r.z,34))snd('chuff',0,.9)}}
@@ -1049,7 +1055,7 @@ function guide(){
     h=cashZ.pile.length?'Grab your cash':e?'Sell eggs at the roadside stand':st.coopOut.s.egg.length?'Collect the eggs':c?'Feed the hens':st.coopIn.s.wheat.length?'':'Harvest some wheat'}
   if(!h&&hero.stack.some(e=>VGOODS.includes(e.k))&&STANDS.some(o=>st[o.id].on()&&inR(hero,st[o.id].r)))h=has('market')?'Valley goods sell at the village market':'Build the village market to sell these';
   if(time<noteT)h=noteX;
-  const rb=$('rail'),tx=rail.state==='here'?`Train: ${rail.load.length} of ${rail.size}, leaves in ${clock(rail.t)}`:rail.state==='in'?'Train arriving':'Train in '+clock(S.train.next);rb.hidden=!S.taught;rb.classList.toggle('on',rail.state==='here');if(rb.textContent!==tx)rb.textContent=tx;
+  const rb=$('rail'),tx=rail.state==='here'?`Train: ${rail.load.length} of ${rail.size}, leaves in ${clock(rail.t)}`:rail.state==='in'?'Train arriving':'Train in '+clock(S.train.next)+(rail.yard.length?`, ${rail.yard.length} of ${trainSize()} ready`:'');rb.hidden=!S.taught;rb.classList.toggle('on',rail.state==='here');if(rb.textContent!==tx)rb.textContent=tx;
   if($('hint').textContent!==h)$('hint').textContent=h;
 }
 
@@ -1060,7 +1066,7 @@ function step(dt){
   if(joy.mouse)aim();
   let jx=joy.x,jy=joy.y; if(!joy.on){jx=(keys.right|0)-(keys.left|0);jy=(keys.down|0)-(keys.up|0);const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}}
   const cs=Math.cos(yaw),sn=Math.sin(yaw);
-  walk(hero,jx*cs+jy*sn,-jx*sn+jy*cs,6*(1+S.up.boot*.09)*TW.walk*(onRoad(hero)?1.3:1)*(hero.sw>0?.6:1),dt);mow(hero,dt);gather(dt);act(hero,dt);
+  walk(hero,jx*cs+jy*sn,-jx*sn+jy*cs,6*(1+S.up.boot*.09)*TW.walk*(onRoad(hero)?1.3:1)*(hero.sw>0?.6:1),dt);still=hero.v<.8?still+dt:0;mow(hero,dt);gather(dt);act(hero,dt);
   for(const a of crew){think(a,dt);if(a.job.from==='field'&&a.look!=='tractor'&&a.mode==='get')mow(a,dt);else a.sw=0;act(a,dt)}
   const grow=dt/.84**S.up.seed*(1+pk('soil')*.15)*(has('house4')?1.2:1);for(const p of plants)if(p.g<1)p.g=Math.min(1,p.g+grow/crops[p.k]*(p.k==='log'?has('pines3')?1.8:1:has(WET[p.k])?1.5:1));
   for(const p of prod)for(let i=0;i<p.n();i++){const w=p.w[i];
@@ -1147,9 +1153,12 @@ function draw(dt){
     if(u<1){const a=e.o>0?1:-1,f=u<.5?u*2:u*2-1,x0=BX+a*1.75,x1=BX+a*1.12;put('egg',u<.5?mx(x0+(x1-x0)*f,1.5-f*.42,z,0,1,0,-a*f*4):mx(x1+(x-x1)*f,BY+.02+Math.max(.28*(1-f*f*2.8),Math.sin(Math.max(0,f-.6)*7.85)*.09),z,0,1,0,-a*(4+f*4)),c)}
     else put('egg',mx(x,BY+.02,z,e.o*9),c)}
   for(let i=flies.length-1;i>=0;i--){const f=flies[i];f.t+=dt*4;if(f.t<0)continue;if(f.t>=1){flies.splice(i,1);continue}const q=f.a?[f.a.x,1.2,f.a.z]:f.to;put(f.k||'cash',mx(f.x+(q[0]-f.x)*f.t,f.y+(q[1]-f.y)*f.t+Math.sin(f.t*3.14)*1.2,f.z+(q[2]-f.z)*f.t,f.t*6,1-f.t*.4))}
-  {const on=rail.state!=='away';loco.visible=on;wagons.forEach(w=>w.visible=on);
+  {const on=rail.state!=='away';loco.visible=on;const cars=on?rail.size/HOLD:0;wagons.forEach((w,i)=>w.visible=i<cars);
     if(on){const j=rail.v>1?Math.sin(time*31)*.015:0;loco.position.set(TRACK,.24+j,-19.6+rail.z);wagons.forEach((w,i)=>w.position.set(TRACK,.24-j,-24.6-i*4.65+rail.z));
-      const per=Math.ceil(rail.size/3);rail.load.forEach((e,i)=>{const w=i/per|0,n=i%per;if(n>=63){e.t=1;return}entry(e,TRACK-.46+(n%3)*.46,1.22+(n/21|0)*.36,-24.6-w*4.65+rail.z-1.6+((n/3|0)%7)*.53,(i*1.7)%.6,dt)})}
+      const see=wagons.map((w,i)=>i<cars&&vis(TRACK,w.position.z,4)),L=rail.load.length;
+      rail.load.forEach((e,i)=>{const w=i/HOLD|0,n=i%HOLD;if(!see[w]||(n+42<Math.min(HOLD,L-w*HOLD)&&e.t>=1)){e.t=1;return}entry(e,TRACK-.46+(n%3)*.46,1.22+(n/21|0)*.36,-24.6-w*4.65+rail.z-1.6+((n/3|0)%7)*.53,(i*1.7)%.6,dt)})} // full layers hide what lies below
+    if(vis(11.5,-22,7))rail.yard.forEach((e,i,l)=>{if(i>=YARD&&(e.t>=1||i<l.length-12)){e.t=1;return}const q=yardAt(i<YARD?i:YARD-6+i%6);entry(e,q[0],q[1],q[2],(i*1.7)%.6,dt)});
+    count(yardTag,rail.yard.length,rail.yard.length>0,11.5,1.75,-21.6);
     puffs.forEach((o,i)=>{const q=smoke[i];o.visible=!!q;if(q){o.position.set(q.x,q.y,q.z);o.scale.setScalar(.8+q.t*2.6);o.material.opacity=.85*(1-q.t)**1.3;o.material.rotation=q.a+q.t}});
     if(rail.state==='here'&&!inR(hero,st.train.r,2)){const a=Math.atan2(9.5-hero.x,-20-hero.z);put('arrow',mx(hero.x+Math.sin(a)*(1.5+Math.sin(time*6)*.15),.35,hero.z+Math.cos(a)*(1.5+Math.sin(time*6)*.15),a,1.1))}}
   valley.visible=look.z>12;
@@ -1176,7 +1185,7 @@ function size(){const w=innerWidth||1,h=innerHeight||1;R.setPixelRatio(pr);R.set
 scene.background=new T.Color('#b9c9b4');scene.fog=new T.Fog('#b9c9b4',38,105);addEventListener('resize',size);
 
 /* ---------- input: thumb anywhere, or keys ---------- */
-const PC=!window.CluckApp&&!/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1); // Chromebooks and laptops with a touchscreen count as computers; a finger on them still gets the joystick
+const PC=(!window.CluckApp||CluckApp.file)&&!/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1); // Chromebooks and laptops with a touchscreen count as computers; a finger on them still gets the joystick
 document.body.classList.toggle('pc',PC);if(PC)near1=1.2;
 const joy={on:false,x:0,y:0,id:null},keys={},J=$('joy'),K=J.firstElementChild,C=$('c');let started=false;
 const start=()=>{if(started)return;started=true;$('title').classList.add('off');audio()};
@@ -1273,7 +1282,9 @@ function shopRows(){const kinds=['hen',...Object.keys(AN).filter(k=>has(AN[k][1]
     (rows.map(b=>`<div class="row"><img alt="" src="${pic(b.i)}"><div>${b.n}<small>${b.d}</small></div><button class="go" id="${b.id}" ${off(b)}>${esc(b)}</button></div>`).join('')||(tab==='ai'?'<p>No helpers yet. Hire one from a blue sign on the farm, then train it here.</p>':''))}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;sureP=false;shopRows();$('rows').scrollTop=0}};
 let paused=false,sure=false;function shop(on){$('shop').classList.toggle('on',on);paused=on;sure=sureP=false;$('reset').textContent='Start a new farm';if(on)shopRows()}
-/* updates: the Android app looks for a newer version and reports here; Android itself asks before installing */
+/* updates: the Android app, or the one-file computer version (pc/shell.html), looks for a newer version and reports here.
+   Raise VERSION for every update: the computer version takes a new index.html from the main branch as soon as this number is higher */
+const VERSION='1.9';
 const app=window.CluckApp;let upState='';
 window.appUpdate=(state,v,pct)=>{upState=state;const u=$('upd'),[t,b]=$('ver').children,go=state==='ready'||state==='failed';u.hidden=!(go&&v)&&state!=='loading';u.disabled=b.disabled=state==='loading'||state==='checking';
   u.textContent=state==='loading'?`Downloading ${pct}%`:state==='failed'?'Update failed, try again':`Update to ${v}`;
@@ -1285,7 +1296,7 @@ $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datas
   if(b.id.startsWith('p-')){const k=b.id.slice(2),c=perkCost(k);if(c>S.pres.pts)return;S.pres.pts-=c;S.perk[k]=pk(k)+1;reprice();snd('win');buzz('buy');hud();save();shopRows();return}
   const o=buys().find(o=>o.id===b.id);if(!o||S.cash<o.cost)return;S.cash-=o.cost;o.go();snd('win');buzz('buy');hud();save();shopRows()};
 // a new farm. After a prestige the points and everything bought with them stay
-function newFarm(keep){if(!keep){S.pres={n:0,pts:0,all:0,told:false};S.perk={}}S.built={};Object.assign(S,{cash:SAVED[pk('start')],built:{},paid:{},up:Object.fromEntries(Object.keys(U).map(k=>[k,Math.min(U[k].max,pk('tools'))])),run:0,hens:Array(3).fill(pk('flock')),ai:{},ani:{},more:{},breed:{},train:{next:every(),n:0},won:keep&&S.won,taught:keep,order:null,orders:0});for(const a of shoppers){a.stack=[];a.mode='home'}crew.length=0;hero.stack=[];for(const c of CASH)c.pile.length=0;for(const k in st)for(const i in st[k].s)st[k].s[i]=[];prod.forEach(p=>p.w.forEach(w=>w.on=false));plants.forEach(p=>{p.g=1;p.hp=HP[p.k]});for(const L of lanes)L.line.forEach(t=>{t.order=null;t.bed=[]});belt.length=drops.length=falls.length=rail.load.length=0;rail.state='away';pads.forEach(p=>p.shown=-1);hero.x=-.5;hero.z=-10.2;
+function newFarm(keep){if(!keep){S.pres={n:0,pts:0,all:0,told:false};S.perk={}}S.built={};Object.assign(S,{cash:SAVED[pk('start')],built:{},paid:{},up:Object.fromEntries(Object.keys(U).map(k=>[k,Math.min(U[k].max,pk('tools'))])),run:0,hens:Array(3).fill(pk('flock')),ai:{},ani:{},more:{},breed:{},train:{next:every(),n:0},won:keep&&S.won,taught:keep,order:null,orders:0});for(const a of shoppers){a.stack=[];a.mode='home'}crew.length=0;hero.stack=[];for(const c of CASH)c.pile.length=0;for(const k in st)for(const i in st[k].s)st[k].s[i]=[];prod.forEach(p=>p.w.forEach(w=>w.on=false));plants.forEach(p=>{p.g=1;p.hp=HP[p.k]});for(const L of lanes)L.line.forEach(t=>{t.order=null;t.bed=[]});belt.length=drops.length=falls.length=rail.load.length=rail.yard.length=0;rail.state='away';pads.forEach(p=>p.shown=-1);hero.x=-.5;hero.z=-10.2;
   for(const k of KEEP.slice(0,pk('keep')).flat()){const p=pads.find(p=>p.k===k);S.built[k]=1;if(p.job)hire(p);if(k==='hens')for(let i=0;i<3;i++)S.hens.push(pk('flock'))}
   drawBoard();reprice();hud();save();shop(false)}
 function prestige(){const n=gained();S.pres.n++;S.pres.pts+=n;S.pres.all+=n;newFarm(true);snd('bell');buzz('prestige');sparks(hero.x,hero.z);note(`A fresh start with ${plural(n)}. All money is now ${times()}`,8)}
@@ -1295,12 +1306,14 @@ const mute=()=>{$('sndOn').style.display=S.mute?'none':'';$('sndOff').style.disp
 const SELL=[...STANDS.map(o=>o.id),'market'];
 const KEY='cluck-truck-1',// goods on the stands are saved as {stand:{good:{breed:[how many, total value]}}}
   stockOut=()=>{const o={};for(const id of SELL)for(const k of st[id].take)for(const e of st[id].s[k]){const b=((o[id]??={})[k]??={})[e.q|0]??=[0,0];b[0]++;b[1]+=e.v||items[k].price}return o},
-  pack=()=>({v:1,stock:stockOut(),feed:Object.fromEntries(FEED.flatMap(k=>st[k].take.map((c,i)=>[k+(i?'.'+c:''),st[k].s[c].length]))),order:S.order,orders:S.orders,train:S.train,run:S.run,pres:S.pres,perk:S.perk,cash:S.cash+(rail.open()?rail.worth():0)+money(CASH.reduce((n,c)=>c.pile.reduce((a,e)=>a+e.v,n),0)),built:S.built,paid:S.paid,up:S.up,hens:S.hens,ai:S.ai,ani:S.ani,more:S.more,breed:S.breed,won:S.won,mute:S.mute,vib:S.vib,fast:S.fast,taught:S.taught});
+  yardOut=()=>{const o={};for(const e of rail.yard){const b=(o[e.k]??={})[e.q|0]??=[0,0];b[0]++;b[1]+=e.v||items[e.k].price}return o},
+  pack=()=>({v:1,stock:stockOut(),yard:yardOut(),feed:Object.fromEntries(FEED.flatMap(k=>st[k].take.map((c,i)=>[k+(i?'.'+c:''),st[k].s[c].length]))),order:S.order,orders:S.orders,train:S.train,run:S.run,pres:S.pres,perk:S.perk,cash:S.cash+(rail.open()?rail.worth():0)+money(CASH.reduce((n,c)=>c.pile.reduce((a,e)=>a+e.v,n),0)),built:S.built,paid:S.paid,up:S.up,hens:S.hens,ai:S.ai,ani:S.ani,more:S.more,breed:S.breed,won:S.won,mute:S.mute,vib:S.vib,fast:S.fast,taught:S.taught});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
 function load(d){if(!d||d.v!==1)return;S.cash=+d.cash||0;{const q=d.pres||{},n=v=>Math.max(0,Math.min(1e6,v|0));S.pres={n:n(q.n),pts:n(q.pts),all:n(q.all),told:!!q.told};S.perk={};for(const k in PERK)if(d.perk?.[k])S.perk[k]=Math.max(0,Math.min(PERK[k].max,d.perk[k]|0));reprice()}S.won=!!d.won;S.taught=!!(d.taught||d.cash||Object.keys(d.built||{}).length);S.train={next:Math.max(20,Math.min(EVERY,d.train?+d.train.next||EVERY:120)),n:d.train?.n|0};S.mute=!!d.mute;S.vib=[0,1,2].includes(d.vib)?d.vib:2;S.fast=!!d.fast;for(const k in S.up)S.up[k]=Math.min(U[k].max,d.up?.[k]|0);for(const p of pads){if(d.built?.[p.k]){S.built[p.k]=1;if(p.job)hire(p)}else if(d.paid?.[p.k])S.paid[p.k]=Math.min(p.cost-1,d.paid[p.k]|0)}
   S.run=d.run>=0?+d.run:pads.reduce((n,p)=>n+(has(p.k)?p.base:S.paid[p.k]|0),S.cash); // farms from before prestige count what they were built with
   const cap=(v,m)=>Math.max(0,Math.min(m,v|0));
   for(const id of SELL)if(st[id].on())for(const k of st[id].take)for(const q in d.stock?.[id]?.[k]||{}){const[n,v]=d.stock[id][k][q],m=cap(n,20000);for(let i=0;i<m;i++)st[id].s[k].push({k,q:cap(q,5),v:v/n||0,x:0,y:0,z:0,t:1})}
+  for(const k in d.yard||{})if(items[k]?.price)for(const q in d.yard[k]){const[n,v]=d.yard[k][q],m=cap(n,20000);for(let i=0;i<m;i++)rail.yard.push({k,q:cap(q,5),v:v/n||0,x:0,y:0,z:0,t:1})}
   for(const id of FEED)if(st[id].on())st[id].take.forEach((k,j)=>{for(let i=cap(d.feed?.[id+(j?'.'+k:'')],20000);i>0;i--)st[id].s[k].push({k,x:0,y:0,z:0,t:1})});
   const o=d.order;S.orders=d.orders|0;if(o&&ALL.includes(o.k)&&o.n>0){S.order={k:o.k,n:cap(o.n,40),got:cap(o.got,40),val:+o.val||0,t:+o.t||0};drawBoard()}
 
@@ -1323,10 +1336,10 @@ function vibLabel(){$('vib').hidden=!canBuzz;$('vib').textContent='Vibration: '+
 $('vib').onclick=()=>{S.vib=(S.vib+2)%3;vibLabel();vibEnd=0;buzz('buy');save()};
 function gfxLabel(){$('gfx').textContent='Graphics: '+(S.fast?'fast':'realistic')}
 $('gfx').onclick=()=>{S.fast=!S.fast;gfxLabel();quality(S.fast?0:4);save()};
-let last=0,slow=0,frames=0;
+let last=0,slow=0,frames=0,ran=0;
 function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;const dt=Math.min(.05,Math.max(0,raw));
   if(!paused&&started)for(let i=0;i<TW.speed;i++)step(dt);else if(!started){time+=dt;traffic(dt)}
-  draw(paused?0:dt);
+  draw(paused?0:dt);if(++ran===4)app?.ok?.(); // tells the computer version that this copy works
   if(raw<.25){frames++;slow+=raw;if(frames>=90||slow>2.5){const a=slow/frames;if(a>.026&&level>0&&!TW.lock)quality(level-1);frames=slow=0}}
 }
 function go(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}load(s);hud();mute();size();gfxLabel();vibLabel();if(S.fast)quality(0);$('start').textContent=PC?'Press any arrow key or click to start':'Drag your thumb to walk';requestAnimationFrame(loop)}

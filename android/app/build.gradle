@@ -17,8 +17,8 @@ android {
         minSdk 26
         targetSdk 36
         // raise versionCode by one for every build you hand out
-        versionCode 12
-        versionName '1.8'
+        versionCode 13
+        versionName((rootProject.file('../index.html').getText('UTF-8') =~ /const VERSION='([\d.]+)'/)[0][1]) // set in index.html
     }
     signingConfigs {
         if (keyFile.exists()) release {

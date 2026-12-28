@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cluck and Truck</title>
+<style>html{background:#6cc531}</style>
+</head>
+<body>
+<script>
+/* The computer version: one file that holds the whole game and keeps itself up to date.
+   A web page may not change its own file, so a newer game is kept in the browser's storage and started from there.
+   Without internet, or if a new version does not work, the newest working copy runs instead. pc/build.py fills in the three texts. */
+(() => {
+  const LIBRARY = "%LIBRARY%", FONT = "%FONT%", BUILT_IN = "%GAME%";
+  const NEWEST = 'https://raw.githubusercontent.com/pixel-doez-planes/mobile-farming-and-selling-game/main/index.html';
+  const PAGE = 'cluck-truck-page', TRIES = 'cluck-truck-page-tries', BAD = 'cluck-truck-page-bad';
+  const FONT_LINK = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">';
+  const LIBRARY_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>';
+  const store = {
+    get(k) { try { return localStorage.getItem(k) } catch (e) { return null } },
+    set(k, v) { try { localStorage.setItem(k, v); return localStorage.getItem(k) === v } catch (e) { return false } },
+    del(k) { try { localStorage.removeItem(k) } catch (e) {} }
+  };
+  const version = page => (/const VERSION='(\d+(?:\.\d+)*)'/.exec(page) || [])[1];
+  const newer = (a, b) => {
+    const x = a.split('.'), y = b.split('.');
+    for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] | 0) - (y[i] | 0); if (d) return d > 0 }
+    return false;
+  };
+  // a page that is cut short, or needs something this file does not hold, is never used
+  const usable = page => !!page && page.startsWith('<!DOCTYPE html>') && page.trimEnd().endsWith('</html>')
+    && page.includes(FONT_LINK) && page.includes(LIBRARY_TAG) && !!version(page);
+
+  let page = BUILT_IN;
+  const saved = store.get(PAGE);
+  if (usable(saved) && newer(version(saved), version(BUILT_IN))) {
+    const tries = store.get(TRIES) | 0;
+    if (tries < 2) { page = saved; store.set(TRIES, String(tries + 1)) } // back to 0 once the game runs
+    else { store.set(BAD, version(saved)); store.del(PAGE); store.del(TRIES) }
+  } else if (saved) store.del(PAGE);
+
+  const running = version(page);
+  let found = '', busy = false;
+  const tell = state => window.appUpdate && appUpdate(state, found, 0);
+  const titleUp = () => { const t = document.getElementById('title'); return !!t && !t.classList.contains('off') };
+  async function check(asked) {
+    if (busy) return;
+    busy = true;
+    if (asked) tell('checking');
+    try {
+      const answer = await fetch(NEWEST, { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (!answer.ok) throw 0;
+      const got = await answer.text(), v = usable(got) ? version(got) : '';
+      if (v && newer(v, running) && v !== store.get(BAD)) {
+        found = v;
+        if (!store.set(PAGE, got)) tell('failed');
+        else {
+          store.del(TRIES);
+          if (titleUp() && window.name !== 'cluck-' + v) { window.name = 'cluck-' + v; location.reload(); return } // not playing yet: switch over at once
+          tell('ready');
+        }
+      } else tell(found ? 'ready' : asked ? 'latest' : '');
+    } catch (e) { tell(found ? 'ready' : asked ? 'offline' : '') }
+    busy = false;
+  }
+  window.CluckApp = {
+    file: true,
+    version: () => running,
+    check: () => check(true),
+    install: () => found && store.get(PAGE) ? location.reload() : check(true),
+    ok: () => store.del(TRIES)
+  };
+  setTimeout(() => {
+    const html = page.replace(FONT_LINK, () => '<style>@font-face{font-family:"Lilita One";src:url(data:font/woff2;base64,' + FONT + ') format("woff2")}</style>')
+      .replace(LIBRARY_TAG, () => '<script>' + LIBRARY + '<\/script>');
+    document.open(); document.write(html); document.close();
+    setTimeout(check, 1200);
+    setInterval(check, 30 * 60 * 1000);
+    addEventListener('online', () => check());
+  });
+})();
+</script>
+</body>
+</html>
