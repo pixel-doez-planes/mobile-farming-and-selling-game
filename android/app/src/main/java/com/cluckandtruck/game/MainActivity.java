@@ -2,9 +2,12 @@ package com.cluckandtruck.game;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -29,11 +32,13 @@ public class MainActivity extends Activity {
     private static long lastRestart = -60000;
     private WebView web;
     private Updater updater;
+    private Vibrator motor;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        motor = getSystemService(Vibrator.class);
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(0x6F, 0xA5, 0x44));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -62,6 +67,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String version() { return updater.installed(); }
         @JavascriptInterface public void check() { runOnUiThread(() -> updater.check(true)); }
         @JavascriptInterface public void install() { runOnUiThread(() -> updater.install()); }
+        /** Pairs of "milliseconds,strength" with strengths from 0 (a pause) to 255. */
+        @JavascriptInterface public void vibrate(String pairs) {
+            if (motor == null || !motor.hasVibrator()) return;
+            String[] p = pairs.split(",");
+            long[] times = new long[p.length / 2 + 1]; // starts with a pause of nothing, as motors without strengths go off, on, off, on
+            int[] strengths = new int[times.length];
+            for (int i = 1; i < times.length; i++) {
+                times[i] = Math.min(400, Long.parseLong(p[i * 2 - 2]));
+                strengths[i] = Math.max(0, Math.min(255, Integer.parseInt(p[i * 2 - 1])));
+            }
+            motor.vibrate(motor.hasAmplitudeControl() ? VibrationEffect.createWaveform(times, strengths, -1) : VibrationEffect.createWaveform(times, -1),
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build());
+        }
     }
 
     /** Hands the page its files from inside the app. Anything else is refused. */
