@@ -32,3 +32,7 @@ The app looks at this repository's newest GitHub release when it starts, and sho
 Versions 1.2 and 1.2.1 cannot tell the two files apart, so leave the developer APK off release 1.3.
 
 Attach the APK to the release, not to the repository itself.
+
+## Computers and Chromebooks
+
+`python3 pc/build.py` in the folder above packs the same game into one HTML file, `pc/build/cluck-and-truck-pc.html`. It opens in any browser and works offline. It can go on the release too: the apps only take `.apk` files.
