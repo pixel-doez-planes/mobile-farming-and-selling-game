@@ -49,11 +49,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #shop>div{display:flex;flex-direction:column;overflow:hidden;height:min(82%,680px)}
 #rows{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #rows p{margin:4px 0 12px;font:500 15px/1.4 system-ui,sans-serif;color:#6b4c33}
-#tabs{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-bottom:12px}
+#tabs{display:grid;grid-template-columns:repeat(5,auto);gap:6px;margin-bottom:12px}
 #tabs button{height:46px;padding:0 4px;font-size:16px;border-radius:14px;background:#ecd9a8}
 #kinds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
 #kinds button{position:relative;height:52px;border-radius:14px;background:#f6e8c4;padding:0}#kinds button[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
 #kinds img{width:42px;height:42px;display:block;margin:auto}#kinds i{position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--barn)}
+#me{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:4px;background:#f6e8c4;border-radius:18px;margin-bottom:12px;height:196px}
+#me img{height:190px;width:142px}#me div{display:grid;gap:14px}#me .go{padding:0 12px}
+#looks h3{margin:14px 0 8px;font-weight:400;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{height:44px;padding:0 14px;border-radius:14px;background:#ecd9a8;font-size:16px}.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:8px}.dots button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 2px #2b1a1030}.dots button[aria-pressed=true]{box-shadow:0 0 0 3px var(--cream),0 0 0 6px var(--ink)}
+#looks{padding:0 6px 8px}
+@media(max-height:560px){#me{height:120px}#me img{height:116px;width:87px}#me div{display:flex}}
 #tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
 #hens{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px 8px;margin-bottom:14px}
 #hens button{display:grid;justify-items:center;grid-template-rows:auto 1fr auto auto;line-height:1.1;border-radius:16px;background:#fff;box-shadow:0 4px 0 #e0c98e;padding:6px 2px 7px;font-size:16px}
@@ -105,7 +112,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div id="hint" role="status"></div>
 </div>
 <div id="title"><h1>Cluck<br>&amp; Truck</h1><p id="start">Loading the farm…</p></div>
-<div class="sheet" id="shop"><div role="dialog" aria-label="Upgrades"><header><h2>Upgrades</h2><button id="shopX" aria-label="Close">✕</button></header><div id="tabs"><button data-t="hens">Animals</button><button data-t="ai">Helpers</button><button data-t="you">You</button><button data-t="pres">Prestige</button></div><div id="rows"></div><div id="foot"><button id="gfx">Graphics: realistic</button><button id="vib" hidden>Vibration: strong</button><button id="reset">Start a new farm</button></div><div id="ver" hidden><span></span><button></button></div></div></div>
+<div class="sheet" id="shop"><div role="dialog" aria-label="Upgrades"><header><h2>Upgrades</h2><button id="shopX" aria-label="Close">✕</button></header><div id="tabs"><button data-t="hens">Animals</button><button data-t="ai">Helpers</button><button data-t="you">You</button><button data-t="look">Look</button><button data-t="pres">Prestige</button></div><div id="rows"></div><div id="foot"><button id="gfx">Graphics: realistic</button><button id="vib" hidden>Vibration: strong</button><button id="reset">Start a new farm</button></div><div id="ver" hidden><span></span><button></button></div></div></div>
 <div class="sheet" id="win"><div role="dialog" aria-label="Farm complete"><h2>The farmhouse is yours</h2><p>You built a whole farm from one wheat field. There is more down the valley road, and once every sign is bought you can prestige in Upgrades.</p><button class="go" id="winX">Keep farming</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -412,13 +419,54 @@ const skin=['#c98f6c',0,.55,0], denim=cloth('#34475f'), torso=(over,hair)=>[
   [tube(.055,.065,.12,10),skin,0,1.44,.005],[ball(.125,16,12),skin,0,1.61,.01,0,0,0,.88,1.18,1],[ball(.03,8,6),skin,0,1.6,.135,0,0,0,.7,1.1,1],...eye(.045,1.64,.112,.014),...[-1,1].map(d=>[ball(.03,8,6),skin,d*.112,1.61,0,0,0,0,.5,1.1,.8]),
   [ball(.133,14,10),hair,0,1.645,-.03,0,0,0,.93,1.05,.95],...[-1,1].map(d=>[box(.05,.34,.02),denim,d*.1,1.2,.128,-.03]),[box(.2,.2,.02),denim,0,1.08,.13],[tube(.178,.178,.05,16),['#4a3220',0,.6,0],0,.83,0,0,0,0,1,1,.74]];
 {const hr=['#7a3b1c',STRAW,.7,0],dk=['#2f2017',STRAW,.7,0],st=straw('#cfae6e');
-model.hero=[...torso(cloth('#b5823a'),hr),[ball(.05,8,6),hr,0,1.47,-.13,0,0,0,1,2,.8],[ball(.045,8,6),hr,0,1.33,-.15,0,0,0,1,1.8,.8],[tube(.27,.28,.018,24),st,0,1.7,0,-.06],[tube(.12,.145,.12,18),st,0,1.76,0,-.06],[tube(.148,.148,.03,18),['#5a2f22',0,.7,0],0,1.72,0,-.06]];
 model.worker=[...torso(cloth('#6d7d8c'),dk),[ball(.138,14,10),cloth('#2f4a3a'),0,1.68,-.005,0,0,0,.95,.8,1],[tube(.1,.1,.012,14),cloth('#2f4a3a'),0,1.68,.13,.12,0,0,.95,1,.9]];
 model.baker=[...torso(cloth('#e9e6df'),dk),[tube(.12,.115,.14,16),cloth('#f2f0ea'),0,1.78,-.01],[ball(.15,12,9),cloth('#f2f0ea'),0,1.87,-.01,0,0,0,1,.6,1],[box(.3,.5,.02),cloth('#f7f5ef'),0,.95,.14]];}
 model.staff=[...torso(['#a5231d',CLOTH,.9,0],['#2f2017',STRAW,.7,0]),[ball(.138,14,10),['#a5231d',CLOTH,.9,0],0,1.68,-.005,0,0,0,.95,.8,1],[tube(.1,.1,.012,14),YEL,0,1.68,.13,.12,0,0,.95,1,.9],[box(.27,.42,.02),cloth('#2b2b2d'),0,.98,.14]];
 model.arm=[[ball(.066,10,8),cloth(W)],[tube(.06,.05,.28,10),cloth(W),0,-.14,0],[tube(.05,.042,.12,10),cloth(W),0,-.32,.015,-.1]];
 model.hand=[[tube(.036,.03,.14,8),skin,0,-.43,.03,-.12],[ball(.042,8,6),skin,0,-.52,.04,0,0,0,.8,1.3,1]];
 model.leg=[[tube(.092,.07,.38,10),denim,0,-.18,0],[tube(.068,.056,.36,10),denim,0,-.52,-.005],[rbox(.12,.11,.27,.045),['#3d2a1d',0,.6,0],0,-.73,.045]];
+/* the player's own farmer: every choice in the Look tab. Saves hold the numbers, so only add to the ends of these lists */
+const COL={Mustard:'#b5823a',Red:'#a5231d',Orange:'#c2601c',Yellow:'#dcaa2c',Green:'#3f6b34',Teal:'#1f6f68',Blue:'#2a6596',Navy:'#34475f',Purple:'#54377d',Pink:'#c25d80',White:'#e4e0d4',Black:'#25262a',Brown:'#5a3a26',Straw:'#cfae6e'}, SHADE=Object.values(COL);
+const LOOK={
+  skin:{n:'Skin',c:{Porcelain:'#eec4a4',Beige:'#dca47c',Tan:'#c98f6c',Caramel:'#a86d48',Brown:'#7a4a30',Dark:'#4e2e20'},d:2},
+  hair:{n:'Hair',o:['Ponytail','Short','Long','Bun','Curly','Shaved'],d:0},
+  hairC:{n:'Hair colour',c:{Auburn:'#7a3b1c',Black:'#1c1512',Brown:'#4a2c1a',Blonde:'#cfa04e',Ginger:'#b4531c',Grey:'#9a9a98',Pink:'#c25d80',Blue:'#2f6fa8'},d:0},
+  hat:{n:'Hat',o:['Straw hat','Cowboy hat','Cap','Woolly hat','Flower crown','No hat'],d:0},
+  hatC:{n:'Hat colour',c:COL,d:13},
+  face:{n:'Face',o:['Plain','Glasses','Sunglasses','Moustache','Beard'],d:0},
+  top:{n:'Outfit',o:['Dungarees','Shirt','Waistcoat','Raincoat','Dress'],d:0},
+  topC:{n:'Shirt colour',c:COL,d:0},
+  legC:{n:'Trouser colour',c:COL,d:7},
+  bootC:{n:'Boot colour',c:COL,d:12}};
+const LOOK0=Object.fromEntries(Object.entries(LOOK).map(([k,o])=>[k,o.d]));
+function farmer(l){const pick=k=>Object.values(LOOK[k].c)[l[k]], sk=[pick('skin'),0,.55,0], h=[pick('hairC'),STRAW,.7,0], hc=pick('hatC'), top=cloth(pick('topC')), leg=cloth(pick('legC')), boot=[pick('bootC'),0,.6,0], dk=['#2a2c2f',0,.4,.2], hat=l.hat, q=[], ring=(y,z)=>[ball(.05,8,6),h,0,y,z,0,0,0,1,1.9,.8];
+  const shell=(a,b,k,c)=>[loft([[0,0,.17,.12],[0,.05,.175,.125],[0,.22,.16,.115],[0,.4,.2,.13],[0,.52,.21,.12],[0,.6,.1,.08]].filter(v=>v[1]>=a&&v[1]<=b).map(v=>[v[0],v[1]+.78,v[2]*k,v[3]*k]),16),c];
+  q.push([loft([[0,0,.17,.12],[0,.05,.175,.125],[0,.22,.16,.115],[0,.4,.2,.13],[0,.52,.21,.12],[0,.6,.1,.08],[0,.62,.05,.05]].map(v=>[v[0],v[1]+.78,v[2],v[3]]),16),top],[tube(.055,.065,.12,10),sk,0,1.44,.005],[ball(.125,16,12),sk,0,1.61,.01,0,0,0,.88,1.18,1],[ball(.03,8,6),sk,0,1.6,.135,0,0,0,.7,1.1,1],...eye(.045,1.64,.112,.014),...[-1,1].map(d=>[ball(.03,8,6),sk,d*.112,1.61,0,0,0,0,.5,1.1,.8]));
+  if(l.top!==4)q.push([tube(.178,.178,.05,16),['#4a3220',0,.6,0],0,.83,0,0,0,0,1,1,.74]);
+  if(l.top===0)q.push(...[-1,1].flatMap(d=>[[box(.05,.34,.02),leg,d*.1,1.2,.128,-.03],[box(.05,.4,.02),leg,d*.1,1.18,-.128,.03],[ball(.018,6,5),YEL,d*.1,1.18,.142]]),[box(.2,.2,.02),leg,0,1.08,.13]);
+  if(l.top===1)q.push(...[1.02,1.12,1.22,1.32].map(y=>[ball(.014,6,5),['#efeade',0,.4,0],0,y,.137]),...[-1,1].map(d=>[box(.09,.03,.05),top,d*.05,1.4,.075,.5,0,-d*.5]));
+  if(l.top===2)q.push(shell(.05,.6,1.07,leg),[box(.09,.4,.03),top,0,1.17,.128],...[-1,1].flatMap(d=>[1.05,1.15].map(y=>[ball(.014,6,5),YEL,d*.065,y,.143])));
+  if(l.top===3)q.push([loft([[0,.5,.25,.2],[0,.84,.2,.15],[0,1.02,.185,.135],[0,1.18,.22,.145],[0,1.31,.225,.135],[0,1.39,.12,.1]],16),[pick('topC'),0,.3,0]],[tube(.1,.13,.07,14),[pick('topC'),0,.3,0],0,1.41,0],...[.7,.86,1.02,1.18].map(y=>[ball(.02,6,5),dk,0,y,y<.8?.19:.158]));
+  if(l.top===4)q.push([loft([[0,.42,.33,.29],[0,.62,.26,.22],[0,.84,.172,.125],[0,.9,.17,.12]],20),top],[loft([[0,.4,.335,.295],[0,.45,.328,.288]],20),['#efeade',CLOTH,.9,0]],[tube(.18,.18,.05,16),leg,0,.86,0,0,0,0,1,1,.74],[tube(.075,.09,.03,14),['#efeade',CLOTH,.9,0],0,1.395,0]);
+  // hair: a cap on the head, then the style
+  if(l.hair<5)q.push([ball(.133,14,10),h,0,1.645,-.03,0,0,0,.93,1.05,.95]);else q.push([ball(.128,14,10),h,0,1.655,-.026,0,0,0,.9,1.02,.93]);
+  if(l.hair===0)q.push(ring(1.47,-.13),[ball(.045,8,6),h,0,1.33,-.15,0,0,0,1,1.8,.8]);
+  if(l.hair===2)q.push([ball(.13,12,9),h,0,1.5,-.075,0,0,0,1.05,1.5,.62],...[-1,1].map(d=>[ball(.05,8,6),h,d*.115,1.5,.0,0,0,0,.7,2.6,1]));
+  if(l.hair===3)q.push([ball(.07,10,8),h,0,hat<5&&hat!==4?1.56:1.76,hat<5&&hat!==4?-.17:-.09],[tube(.045,.045,.03,10),YEL,0,hat<5&&hat!==4?1.58:1.72,hat<5&&hat!==4?-.14:-.07,.6]);
+  if(l.hair===4)for(let i=0;i<22;i++){const a=i*2.4,y=1.5+i*.012,v=Math.sin(Math.acos(Math.min(1,(y-1.5)/.3)))*.13+.02;if(Math.cos(a)<.45||y>1.7)q.push([ball(.055,7,5),h,Math.sin(a)*v,y,Math.cos(a)*v-.03])}
+  // face
+  if(l.face===1||l.face===2)q.push(...[-1,1].flatMap(d=>[l.face===1?[new T.TorusGeometry(.03,.006,6,16),dk,d*.047,1.638,.137]:[ball(.034,10,8),['#101418',0,.08,.2],d*.047,1.636,.125,0,0,0,1,.85,.45],[box(.006,.01,.13),dk,d*.103,1.645,.07]]),[box(.03,.008,.008),dk,0,1.645,.142]);
+  if(l.face===3||l.face===4)q.push(...[-1,1].map(d=>[ball(.026,8,6),h,d*.026,1.567,.128,0,0,-d*.35,1.5,.6,.6]));
+  if(l.face===4)q.push([ball(.1,12,9),h,0,1.51,.05,0,0,0,.95,.85,.95],...[-1,1].map(d=>[ball(.035,8,6),h,d*.092,1.56,.05,0,0,0,.6,1.6,1]));
+  // hats
+  const st=hc===COL.Straw?straw(hc):cloth(hc);
+  if(hat===0)q.push([tube(.27,.28,.018,24),straw(hc),0,1.7,0,-.06],[tube(.12,.145,.12,18),straw(hc),0,1.76,0,-.06],[tube(.148,.148,.03,18),['#5a2f22',0,.7,0],0,1.72,0,-.06]);
+  if(hat===1)q.push([ball(.27,20,8),st,0,1.7,0,0,0,0,1.02,.07,1.12],...[-1,1].map(d=>[ball(.13,10,8),st,d*.225,1.735,0,0,0,d*.7,.5,.16,1.5]),[tube(.105,.14,.16,18),st,0,1.78,0],...[-1,1].map(d=>[ball(.062,8,6),st,d*.045,1.86,0,0,0,0,.9,.55,1.5]),[tube(.143,.146,.03,18),['#3a2418',0,.5,0],0,1.725,0]);
+  if(hat===2)q.push([ball(.14,14,10),st,0,1.68,-.005,0,0,0,.95,.8,1],[tube(.1,.1,.012,14),st,0,1.68,.13,.12,0,0,.95,1,.9],[ball(.014,6,5),st,0,1.795,0]);
+  if(hat===3)q.push([ball(.143,14,10),st,0,1.685,-.01,0,0,0,.95,.95,1],[tube(.139,.142,.055,18),['#e4e0d4',CLOTH,.95,0],0,1.695,-.005,-.06],[ball(.045,8,6),['#e4e0d4',CLOTH,.95,0],0,1.835,-.01]);
+  if(hat===4)for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=Math.sin(a)*.125,z=Math.cos(a)*.13-.005;q.push([ball(.03,7,5),[i%3?hc:'#efeade',0,.6,0],x,1.725,z,0,0,0,1,.8,1],[ball(.012,5,4),YEL,x*1.18,1.735,z*1.18],[ball(.022,6,4),leaf('#4d7330'),Math.sin(a+.35)*.125,1.712,Math.cos(a+.35)*.13,0,a,0,1.3,.5,.8])}
+  return{hero:q,legMe:[[tube(.092,.07,.38,10),leg,0,-.18,0],[tube(.068,.056,.36,10),leg,0,-.52,-.005],[rbox(.12,.11,.27,.045),boot,0,-.73,.045],[tube(.072,.066,.14,10),boot,0,-.62,-.003]],handMe:model.hand.map(v=>[v[0],sk,...v.slice(2)]),col:pick('topC')}}
+{const f=farmer(LOOK0);for(const k of['hero','legMe','handMe'])model[k]=f[k]}
 model.cart=[[box(.95,.06,1.2),wood,0,.42,0],...[-1,1].map(d=>[box(.05,.26,1.2),wood2,d*.46,.56,0]),...[-1,1].map(d=>[box(.95,.26,.05),wood2,0,.56,d*.58]),...[-1,1].flatMap(d=>[[new T.TorusGeometry(.29,.035,8,20),'#2a2a2c',d*.55,.32,-.05,0,Math.PI/2],[tube(.05,.05,.1,8),'#4f86b8',d*.55,.32,-.05,0,0,Math.PI/2],...[0,1,2].map(i=>[box(.02,.56,.02),'#4f86b8',d*.55,.32,-.05,i*1.047]),[box(.04,.04,.95),wood2,d*.3,.66,.98,-.32]])];
 // pickup, facing +z; body is tinted per truck
 { const b=[[rbox(1.35,.62,1.5,.26),W,0,.95,1.5],[rbox(1.55,.55,1.35,.15),W,0,.95,.2],[rbox(1.35,.72,1.1,.24),W,0,1.55,.15],
@@ -435,7 +483,7 @@ model.tree=[[tube(.13,.24,2,9),'#8a4f22',0,1,0],[tube(.05,.11,1.1,7),'#8a4f22',.
 for(const[x,y,z,q]of[[0,2.7,0,1.05],[.65,2.45,.25,.72],[-.65,2.5,-.2,.75],[.1,3.45,.1,.78],[-.2,2.45,.65,.66],[.25,2.6,-.7,.66]]){model.tree.push([ball(q*.82,8,6),leaf('#38501f'),x,y,z,0,0,0,1,.88,1]);
   for(let i=0;i<46*q;i++){const u=rm()*2-1,a=rm()*6.283,w=Math.sqrt(1-u*u),k=q*(.86+rm()*.2);model.tree.push([lf,leaf(G[rm()*5|0]),x+Math.cos(a)*w*k,y+u*k*.9,z+Math.sin(a)*w*k,rm()*6,rm()*6,rm()*6,1,1,1,mid])}}}
 
-const caps={burger:90,fries:90,shake:90,potato:140,p_potato:60,staff:8,cbody:9,cdet:9,arrow:1,axe:3,rod:2,bob:2,bee:40,hive:12,alpaca:12,buffalo:12,clover:130,barley:130,beet:130,log:130,p_clover:60,p_barley:60,p_beet:60,p_log:64,flour:160,bread:200,honey:200,fleece:200,mozzarella:200,blanket:200,plank:200,fish:160,icecream:200,scythe:9,wheat:420,slat:60,egg:700,milk:300,cake:260,cash:130,stalk:270,ears:270,hen0:12,hen1:12,hen2:12,hen3:12,hen4:12,hen5:12,nestM:12,cart:6,tuft:1500,cow:12,hero:1,worker:54,baker:7,arm:170,hand:170,leg:170,tbody:36,tdet:36,tree:360,
+const caps={legMe:2,handMe:2,burger:90,fries:90,shake:90,potato:140,p_potato:60,staff:8,cbody:9,cdet:9,arrow:1,axe:3,rod:2,bob:2,bee:40,hive:12,alpaca:12,buffalo:12,clover:130,barley:130,beet:130,log:130,p_clover:60,p_barley:60,p_beet:60,p_log:64,flour:160,bread:200,honey:200,fleece:200,mozzarella:200,blanket:200,plank:200,fish:160,icecream:200,scythe:9,wheat:420,slat:60,egg:700,milk:300,cake:260,cash:130,stalk:270,ears:270,hen0:12,hen1:12,hen2:12,hen3:12,hen4:12,hen5:12,nestM:12,cart:6,tuft:1500,cow:12,hero:1,worker:54,baker:7,arm:170,hand:170,leg:170,tbody:36,tdet:36,tree:360,
   pig:12,sheep:12,duck:12,goat:12,carrot:130,cabbage:130,sunflower:130,pumpkin:130,p_carrot:60,p_cabbage:60,p_sunflower:60,p_pumpkin:60,truffle:260,wool:260,pillow:260,cheese:260,tractor:1,drone:2,rotor:8,robot:1};
 /* breeds of the other animals, everyday to rare; each one's goods are worth twice the last */
 const BREED={cow:['Holstein','Brown Swiss','Jersey','Dutch Belted'],pig:['Large White','Duroc','Hampshire','Mangalica'],sheep:['Suffolk','Merino','Black Welsh','Jacob'],duck:['Pekin','Khaki Campbell','Cayuga','Rouen'],goat:['Saanen','Toggenburg','Golden Guernsey','Anglo-Nubian'],hive:['Carniolan','Italian','Buckfast','Caucasian'],alpaca:['Huacaya','Suri','Paco-vicuña','Vicuña'],buffalo:['Mediterranean','Murrah','Nili-Ravi','Jafarabadi']};
@@ -457,13 +505,15 @@ const TIER=[{n:'Leghorn',e:'white',egg:'#f6f2e9',v:4,up:80},{n:'Rhode Island Red
   {n:'Ameraucana',e:'blue',egg:'#a9c9c6',v:32,up:20000},{n:'Black Copper Marans',e:'dark brown',egg:'#5e2c1a',v:64,up:120000},{n:'Ayam Cemani',e:'cream',egg:'#e6d5bd',v:128}];
 
 /* ---------- little pictures of the models, for the HUD and signs ---------- */
-const icon={};
+const icon={};let portrait;
 { const s=new T.Scene();s.environment=scene.environment;const c=new T.PerspectiveCamera(28,1,.1,50); R.setPixelRatio(1);R.setSize(160,160,false);R.setClearColor(0,0);
   const h=hemi.clone(), l=sun.clone(); l.castShadow=false; l.position.set(-2,5,4); s.add(h,l);
   const shot=(name,ks,ry=.6)=>{const g=new T.Group();ks.forEach(k=>g.add(new T.Mesh(merge(model[k]||k),mat)));g.rotation.y=ry;s.add(g);
     const bb=new T.Box3().setFromObject(g),ce=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()/2;
     c.position.set(ce.x,ce.y+r*1.7,ce.z+r*3.3);c.lookAt(ce);R.render(s,c);
     const cv=document.createElement('canvas');cv.width=cv.height=160;cv.getContext('2d').drawImage(R.domElement,0,0,160,160);icon[name]=cv;s.remove(g)};
+  portrait=(ry,w,h)=>{const f=farmer(S.look),g=new T.Mesh(merge([...f.hero,...[-1,1].flatMap(d=>[...f.legMe.map(q=>[q[0],q[1],d*.095,.8+(q[3]||0),q[4]||0]),...model.arm.map(q=>[q[0],cloth(f.col),d*.245,1.31+(q[3]||0),q[4]||0]),...f.handMe.map(q=>[q[0],q[1],d*.245,1.31+q[3],q[4]])])]),mat);
+    g.rotation.y=ry;s.add(g);R.setPixelRatio(1);R.setSize(w,h,false);c.aspect=w/h;c.updateProjectionMatrix();c.position.set(0,1.35,4.15);c.lookAt(0,.95,0);R.render(s,c);const v=document.createElement('canvas');v.width=w;v.height=h;v.getContext('2d').drawImage(R.domElement,0,0);s.remove(g);g.geometry.dispose();size();draw(0);return v.toDataURL()};
   shot('wheat',['wheat'],.5);const col=(k,c)=>model[k].map(q=>[q[0],q[1]===W?c:q[1],...q.slice(2)]);shot('egg',[col('egg','#d9b08a')]);TIER.forEach((t,i)=>shot('hen'+i,['hen'+i],.9));
   for(const k of['carrot','cabbage','sunflower','pumpkin','truffle','wool','pillow','cheese','pig','sheep','duck','goat','clover','barley','beet','log','flour','bread','honey','fleece','mozzarella','blanket','plank','fish','icecream','potato','burger','fries','shake','hive','alpaca','buffalo','tractor','cart','robot','drone'])shot(k,[k]);
   shot('milk',['milk']);shot('cake',['cake']);shot('cash',['cash'],.5);icon.hen=icon.hen0;for(const k in BREED)for(let i=0;i<4;i++)shot(k+(i||''),[k+(i||'')],.8);
@@ -682,7 +732,7 @@ const dinerArt=[ // [picture, belongs to the roof]
   [panel(2.4,.42,480,50.6,2.6,102.12,0,(g,w,h)=>{g.fillStyle='#fff';g.font='62px '+FONT;g.fillText('KITCHEN',w/2,h/2+4)}),1],
   [panel(2.1,1.3,630,46.7,1.95,92.6,-Math.PI/2,(g,w,h)=>{g.fillStyle='#fff6dc';rr(g,4,4,w-8,h-8,26);g.fill();['burger','fries','shake'].forEach((k,i)=>{g.drawImage(icon[k],w*(i/3+.02),h*.12,w*.29,w*.29);g.fillStyle='#a81f1a';g.font='46px '+FONT;g.fillText(['Burger','Fries','Shake'][i],w*(i/3+1/6),h*.8)})})]];
 {const g=sign(2.5,4.4,250,0);g.m.position.set(44.85,.06,102);const f=()=>{const x=g.x;x.clearRect(0,0,250,440);x.fillStyle='#f0ede2';x.textAlign='center';x.textBaseline='middle';x.font='64px '+FONT;x.fillText('DRIVE',125,50);x.fillText('THRU',125,120);x.fillRect(105,190,40,120);x.beginPath();x.moveTo(50,300);x.lineTo(200,300);x.lineTo(125,410);x.fill();g.t.needsUpdate=true};f();posts.push(f);dinerArt.push([g.m])}
-const S={cash:0,vib:2,built:{},paid:{},up:{},run:0,pres:{n:0,pts:0,all:0,told:false},perk:{},hens:[0,0,0],ai:{},ani:{},more:{},breed:{},train:{next:600,n:0},order:null,orders:0,won:false,mute:false,fast:false,taught:false};
+const S={look:{...LOOK0},cash:0,vib:2,built:{},paid:{},up:{},run:0,pres:{n:0,pts:0,all:0,told:false},perk:{},hens:[0,0,0],ai:{},ani:{},more:{},breed:{},train:{next:600,n:0},order:null,orders:0,won:false,mute:false,fast:false,taught:false};
 const items={wheat:{h:.26,ry:0},egg:{h:.4,ry:0,price:4},milk:{h:.52,price:14},cake:{h:.42,price:45},carrot:{h:.24},cabbage:{h:.38},sunflower:{h:.13},pumpkin:{h:.42},truffle:{h:.32,price:24},wool:{h:.4,price:36},pillow:{h:.25,price:60},cheese:{h:.24,price:95},clover:{h:.3},barley:{h:.24},beet:{h:.36},log:{h:.27},
   flour:{n:'Flour',h:.46,price:40},bread:{n:'Bread',h:.28,price:130},honey:{h:.38,price:150},fleece:{h:.34,price:180},mozzarella:{h:.36,price:260},blanket:{n:'Blankets',h:.21,price:406},plank:{n:'Planks',h:.14,price:75},fish:{h:.2,price:55},icecream:{n:'Ice cream',h:.38,price:314},potato:{h:.3},burger:{h:.3},fries:{h:.36},shake:{h:.4}};
 const crops={wheat:7,carrot:9,cabbage:10,sunflower:11,pumpkin:12,clover:10,barley:11,beet:13,log:26,potato:10}, GOODS=['egg','milk','cake','truffle','wool','pillow','cheese'], VGOODS=['flour','bread','honey','fleece','mozzarella','blanket','plank','fish','icecream'], ALL=[...GOODS,...VGOODS]; // the roadside trucks buy GOODS; the village market buys everything
@@ -1249,8 +1299,8 @@ function person(a,dt){
   var run=Math.min(1,a.v/4),sw=Math.sin(a.ph)*.85*run,bob=RIDE[a.look]?0:a.sit?-.31:Math.abs(Math.cos(a.ph))*.07*run,carry=a.stack.length>0;
   const cutting=a.sw>0,sA=cutting?a.sd*(1.75-3.5*ease(Math.min(1,a.sw*1.08))):0;m1.copy(mx(a.x,bob,a.z,a.ry+sA*.35,1.06,run*.07+(cutting?.12:0)));put(a.look,m1);
   for(const s of[-1,1]){
-    put('leg',m2.multiplyMatrices(m1,mx(s*.095,.8,0,0,1,a.sit?-1.45:sw*s*.8)));
-    m2.multiplyMatrices(m1,mx(s*.235,1.31,0,0,1,cutting?-.95:a.cart?.5:carry?-.35:-sw*s*.8,s*.1));put('arm',m2,a.col);put('hand',m2)}
+    put(a.you?'legMe':'leg',m2.multiplyMatrices(m1,mx(s*.095,.8,0,0,1,a.sit?-1.45:sw*s*.8)));
+    m2.multiplyMatrices(m1,mx(s*.235,1.31,0,0,1,cutting?-.95:a.cart?.5:carry?-.35:-sw*s*.8,s*.1));put('arm',m2,a.col);put(a.you?'handMe':'hand',m2)}
     if(cutting){const g=a.you?1+S.up.scythe*.07:.85;m2.multiplyMatrices(m1,mx(0,.92,.12,sA*.75,g,.36,a.sd>0?Math.PI:0));put(a.axe?'axe':'scythe',m2)}}
   if(a.cart)put('cart',mx(a.x-Math.sin(a.ry)*1.45,0,a.z-Math.cos(a.ry)*1.45,a.ry));
   const n=a.stack.length,rd=a.cart?CART:RIDE[a.look],cols=a.look==='tractor'||a.cart?4:n>24?3:n>12||a.fly?2:1,hs=[0,0,0,0],b=rd?rd[0]:-.4,sx=Math.sin(a.ry),cz=Math.cos(a.ry);
@@ -1319,7 +1369,7 @@ function draw(dt){
   if(valley.visible){for(const h of[hero,...crew])if(h.cast&&(h.you||h.job.from==='fish')){const s=h.you?hero.x:h.x;put('rod',mx(h.x+.25,1.05,h.z+.2,0,1,0));put('bob',mx(s,.08+Math.sin(time*2.4)*.03,h.z+3.4,0))}
     if(has('bees')){const p=prod.find(p=>p.a_==='hive'),n=p.n();for(let i=0;i<n*3;i++){const q=p.at(i%n),a=time*(1.6+i%5*.3)+i*2;put('bee',mx(q[0]+Math.sin(a)*(.5+i%3*.25),1+Math.sin(a*1.7)*.35,q[2]+Math.cos(a*.9)*.7,a))}}
     if(has('market'))for(const a of crowd())person(a,dt)}
-  dinerDraw(dt);slash();person(hero,dt);crew.forEach(a=>person(a,dt));
+  dinerDraw(dt);slash();person(hero,dt);bagWorth();crew.forEach(a=>person(a,dt));
   feedTags();
   for(const L of lanes){const on=L.s.on();countTags(L,on);
     if(on)for(const t of[...L.line,...L.served]){if(!vis(L.lane,t.z,4))continue;const y=t.v>.5?Math.abs(Math.sin(t.ph*2))*.04:0,m=mx(L.lane,y,t.z,0,1.12);put('tbody',m,t.c);put('tdet',m);
@@ -1361,7 +1411,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTA
   if(!e.repeat){if(e.code==='KeyE'||e.code==='KeyU'){start();shop(!$('shop').classList.contains('on'))}else if(e.code==='KeyM')$('snd').click();
     else if(e.code==='KeyF'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()?.catch(()=>{})}
     else if(!started&&(e.code==='Enter'||e.code==='Space')){start();e.preventDefault()}
-    else if(paused&&/^Digit[1-4]$/.test(e.code))$('tabs').children[e.code[5]-1].click()}
+    else if(paused&&/^Digit[1-5]$/.test(e.code))$('tabs').children[e.code[5]-1].click()}
   if(km[e.code]){keys[km[e.code]]=1;start();e.preventDefault()}});addEventListener('keyup',e=>{if(km[e.code])keys[km[e.code]]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy.id!==null&&up()});
 
@@ -1403,6 +1453,16 @@ function buzz(k){if(!canBuzz||!S.vib)return;const[top,...v]=VIB[k],now=performan
   vibEnd=now+v.reduce((n,x,i)=>i%2?n:n+x,0);vibTop=top;const f=S.vib>1?1:.55;
   try{if(window.CluckApp?.vibrate)CluckApp.vibrate(v.map((x,i)=>i%2?Math.round(x*f):x).join());else navigator.vibrate(v.filter((_,i)=>i%2<1).map((x,i)=>v[i*2+1]?Math.max(8,Math.round(x*(.5+v[i*2+1]*f/400))):x))}catch(e){}}
 
+/* ---------- the Look tab ---------- */
+let turn=.45;
+function dress(){const f=farmer(S.look);for(const k of['hero','legMe','handMe']){inst[k].geometry.dispose();inst[k].geometry=merge(f[k])}hero.col=f.col}
+function lookRows(){const l=S.look,W=300,H=400,b=(k,i,a,s)=>`<button data-look="${k}" data-i="${i}" aria-pressed="${l[k]===i}" ${a}>${s}</button>`;
+  return`<div id="me"><img alt="Your farmer" src="${portrait(turn,W,H)}"><div><button class="go" id="spin">Turn around</button><button class="go" id="rand">Surprise me</button></div></div><div id="looks">`+Object.entries(LOOK).filter(([k])=>!(k==='hatC'&&l.hat===5)).map(([k,o])=>`<h3>${k==='topC'&&l.top>2?LOOK.top.o[l.top]+' colour':k==='legC'&&l.top===2?'Waistcoat and trouser colour':k==='legC'&&!l.top?'Dungaree colour':o.n}</h3><div class="${o.c?'dots':'chips'}">${o.c?Object.entries(o.c).map(([n,c],i)=>b(k,i,`aria-label="${n}" style="background:${c}"`,'')).join(''):o.o.map((n,i)=>b(k,i,'',n)).join('')}</div>`).join('')+'</div>'}
+function lookTap(b){if(b.id==='spin')turn+=Math.PI/2;else if(b.id==='rand'){for(const k in LOOK)S.look[k]=Math.random()*Object.keys(LOOK[k].c||LOOK[k].o).length|0}else S.look[b.dataset.look]=+b.dataset.i;if(b.id!=='spin'){dress();save();snd('pick',4);buzz('tick')}shopRows()}
+/* what the goods on your back would sell for right now */
+const worth=l=>money(l.reduce((n,e)=>{const p=e.v||items[e.k].price;return p?n+p*(1+S.up.price*.2)*(VGOODS.includes(e.k)?has('market3')?1.25:1:1+.15*(has('deal1')+has('deal2')+has('deal3'))):n},0));
+const bagTag=tag(256,84,1.75,.574);
+function bagWorth(){const v=worth(hero.stack);bagTag.m.visible=v>0;if(!v)return;bagTag.m.position.set(hero.x,2.8,hero.z);if(bagTag.n===v)return;bagTag.n=v;const x=bagTag.x,t='$'+fmt(v);x.clearRect(0,0,256,84);x.font='52px '+FONT;x.textAlign='center';x.textBaseline='middle';const w=Math.min(250,x.measureText(t).width+44);x.fillStyle='#2b1a10';rr(x,128-w/2,4,w,74,34);x.fill();x.fillStyle='#ffd84a';x.fillText(t,128,44);bagTag.t.needsUpdate=true}
 /* ---------- HUD, shop, save ---------- */
 const times=()=>'×'+mult().toFixed(2).replace(/\.?0+$/,'');
 function hud(){$('mult').textContent=mult()>1?'Money '+times():'';$('cashN').textContent=fmt(S.cash);const n=Object.keys(S.built).length;$('goalT').textContent=n<pads.length?`Farm built ${n} of ${pads.length}`:'Farm complete';$('goal').querySelector('i').style.width=n/pads.length*100+'%'}
@@ -1427,7 +1487,7 @@ function presRows(){const n=gained(),can=ready(),l=unbuilt(),c=PRICE(),bar=(t,v,
     <button class="go${sureP?' sure':''}" id="doPres" ${can?'':'disabled'}>${sureP?'Tap again to start over':`Prestige for ${plural(n)}`}</button><p>The more this farm earns, the more points you get. You start again with a new, empty farm. Each point adds 10% to all money for good, even after you spend it. Points and the upgrades below stay with you.</p></div>`+
   Object.keys(PERK).map(k=>{const u=PERK[k],l=pk(k),c=perkCost(k);return`<div class="row"><img alt="" src="${pic(u.i)}"><div>${u.n}<small>${u.d(l)}${l<u.max?'. Next: '+u.d(l+1).replace(/^(Every new farm starts with|Your own upgrades start at|New hens are|Everything sells for|Crops grow at|Animals work at|Bakery and workshops run at|Helpers move at|New farms come with|Carry|Signs cost|A train comes every) /,''):''}</small></div><button class="go" id="p-${k}" ${c>S.pres.pts?'disabled':''}>${l>=u.max?'Max':plural(c)}</button></div>`}).join('')}
 function shopRows(){const kinds=['hen',...Object.keys(AN).filter(k=>has(AN[k][1]))];if(!kinds.includes(kind))kind='hen';
-  for(const t of document.querySelectorAll('#tabs button'))t.setAttribute('aria-pressed',t.dataset.t===tab);if(tab==='pres'){$('rows').innerHTML=presRows();return}
+  for(const t of document.querySelectorAll('#tabs button'))t.setAttribute('aria-pressed',t.dataset.t===tab);if(tab==='pres'||tab==='look'){$('rows').innerHTML=tab==='look'?lookRows():presRows();return}
   const all=buys(true),l=all.filter(b=>b.tab===tab&&(!b.kind||b.kind===kind)),G=kind==='hen'?['hen','lays eggs']:[kind,'gives '+AN[kind][3]],esc=b=>b.cost===1/0?'Max':'$'+fmt(b.cost),off=b=>b.cost>S.cash?'disabled':'';
   const hens=l.filter(b=>b.hen),rows=l.filter(b=>!b.hen);
   $('rows').innerHTML=(tab==='hens'&&kinds.length>1?'<div id="kinds">'+kinds.map(k=>`<button data-kind="${k}" aria-label="${k==='hen'?'Hens':AN[k][0]}" aria-pressed="${k===kind}"><img alt="" src="${pic(k)}">${all.some(b=>b.kind===k&&b.cost<=S.cash)?'<i></i>':''}</button>`).join('')+'</div>':'')+
@@ -1437,14 +1497,14 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;s
 let paused=false,sure=false;function shop(on){$('shop').classList.toggle('on',on);paused=on;sure=sureP=false;$('reset').textContent='Start a new farm';if(on)shopRows()}
 /* updates: the Android app, or the one-file computer version (pc/shell.html), looks for a newer version and reports here.
    Raise VERSION for every update: the computer version takes a new index.html from the main branch as soon as this number is higher */
-const VERSION='1.10';
+const VERSION='1.11';
 const app=window.CluckApp;let upState='';
 window.appUpdate=(state,v,pct)=>{upState=state;const u=$('upd'),[t,b]=$('ver').children,go=state==='ready'||state==='failed';u.hidden=!(go&&v)&&state!=='loading';u.disabled=b.disabled=state==='loading'||state==='checking';
   u.textContent=state==='loading'?`Downloading ${pct}%`:state==='failed'?'Update failed, try again':`Update to ${v}`;
   t.textContent=`Version ${app?app.version():''}`+(state==='latest'?', the newest one':state==='checking'?', checking…':state==='offline'?', could not reach the internet':'');b.textContent=u.hidden?'Check for updates':u.textContent};
 if(app){$('ver').hidden=false;appUpdate('');const act=()=>$('upd').hidden?app.check():(save(),app.install());$('upd').onclick=act;$('ver').children[1].onclick=act}
 $('upg').onclick=()=>{start();shop(true)};$('shopX').onclick=()=>shop(false);$('shop').onclick=e=>{if(e.target===$('shop'))shop(false)};
-$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.kind){kind=b.dataset.kind;shopRows();$('rows').scrollTop=0;return}
+$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(tab==='look'){lookTap(b);return}if(b.dataset.kind){kind=b.dataset.kind;shopRows();$('rows').scrollTop=0;return}
   if(b.id==='doPres'){if(!ready())return;if(!sureP){sureP=true;shopRows();return}prestige();return}
   if(b.id.startsWith('p-')){const k=b.id.slice(2),c=perkCost(k);if(c>S.pres.pts)return;S.pres.pts-=c;S.perk[k]=pk(k)+1;reprice();snd('win');buzz('buy');hud();save();shopRows();return}
   const o=buys().find(o=>o.id===b.id);if(!o||S.cash<o.cost)return;S.cash-=o.cost;o.go();snd('win');buzz('buy');hud();save();shopRows()};
@@ -1460,9 +1520,9 @@ const SELL=[...STANDS.map(o=>o.id),'market'];
 const KEY='cluck-truck-1',// goods on the stands are saved as {stand:{good:{breed:[how many, total value]}}}
   stockOut=()=>{const o={};for(const id of SELL)for(const k of st[id].take)for(const e of st[id].s[k]){const b=((o[id]??={})[k]??={})[e.q|0]??=[0,0];b[0]++;b[1]+=e.v||items[k].price}return o},
   yardOut=()=>{const o={};for(const e of rail.yard){const b=(o[e.k]??={})[e.q|0]??=[0,0];b[0]++;b[1]+=e.v||items[e.k].price}return o},
-  pack=()=>({v:1,stock:stockOut(),yard:yardOut(),feed:Object.fromEntries(FEED.flatMap(k=>st[k].take.map((c,i)=>[k+(i?'.'+c:''),st[k].s[c].length]))),order:S.order,orders:S.orders,train:S.train,run:S.run,pres:S.pres,perk:S.perk,cash:S.cash+(rail.open()?rail.worth():0)+money(CASH.reduce((n,c)=>c.pile.reduce((a,e)=>a+e.v,n),0)),built:S.built,paid:S.paid,up:S.up,hens:S.hens,ai:S.ai,ani:S.ani,more:S.more,breed:S.breed,won:S.won,mute:S.mute,vib:S.vib,fast:S.fast,taught:S.taught});
+  pack=()=>({v:1,stock:stockOut(),yard:yardOut(),feed:Object.fromEntries(FEED.flatMap(k=>st[k].take.map((c,i)=>[k+(i?'.'+c:''),st[k].s[c].length]))),order:S.order,orders:S.orders,train:S.train,run:S.run,pres:S.pres,perk:S.perk,cash:S.cash+(rail.open()?rail.worth():0)+money(CASH.reduce((n,c)=>c.pile.reduce((a,e)=>a+e.v,n),0)),built:S.built,paid:S.paid,up:S.up,hens:S.hens,ai:S.ai,look:S.look,ani:S.ani,more:S.more,breed:S.breed,won:S.won,mute:S.mute,vib:S.vib,fast:S.fast,taught:S.taught});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
-function load(d){if(!d||d.v!==1)return;S.cash=+d.cash||0;{const q=d.pres||{},n=v=>Math.max(0,Math.min(1e6,v|0));S.pres={n:n(q.n),pts:n(q.pts),all:n(q.all),told:!!q.told};S.perk={};for(const k in PERK)if(d.perk?.[k])S.perk[k]=Math.max(0,Math.min(PERK[k].max,d.perk[k]|0));reprice()}S.won=!!d.won;S.taught=!!(d.taught||d.cash||Object.keys(d.built||{}).length);S.train={next:Math.max(20,Math.min(EVERY,d.train?+d.train.next||EVERY:120)),n:d.train?.n|0};S.mute=!!d.mute;S.vib=[0,1,2].includes(d.vib)?d.vib:2;S.fast=!!d.fast;for(const k in S.up)S.up[k]=Math.min(U[k].max,d.up?.[k]|0);for(const p of pads){if(d.built?.[p.k]){S.built[p.k]=1;if(p.job)hire(p)}else if(d.paid?.[p.k])S.paid[p.k]=Math.min(p.cost-1,d.paid[p.k]|0)}
+function load(d){if(!d||d.v!==1)return;S.cash=+d.cash||0;{const q=d.pres||{},n=v=>Math.max(0,Math.min(1e6,v|0));S.pres={n:n(q.n),pts:n(q.pts),all:n(q.all),told:!!q.told};S.perk={};for(const k in PERK)if(d.perk?.[k])S.perk[k]=Math.max(0,Math.min(PERK[k].max,d.perk[k]|0));reprice()}S.won=!!d.won;S.taught=!!(d.taught||d.cash||Object.keys(d.built||{}).length);S.train={next:Math.max(20,Math.min(EVERY,d.train?+d.train.next||EVERY:120)),n:d.train?.n|0};for(const k in LOOK){const v=d.look?.[k];if(Number.isInteger(v)&&v>=0&&v<Object.keys(LOOK[k].c||LOOK[k].o).length)S.look[k]=v}dress();S.mute=!!d.mute;S.vib=[0,1,2].includes(d.vib)?d.vib:2;S.fast=!!d.fast;for(const k in S.up)S.up[k]=Math.min(U[k].max,d.up?.[k]|0);for(const p of pads){if(d.built?.[p.k]){S.built[p.k]=1;if(p.job)hire(p)}else if(d.paid?.[p.k])S.paid[p.k]=Math.min(p.cost-1,d.paid[p.k]|0)}
   S.run=d.run>=0?+d.run:pads.reduce((n,p)=>n+(has(p.k)?p.base:S.paid[p.k]|0),S.cash); // farms from before prestige count what they were built with
   const cap=(v,m)=>Math.max(0,Math.min(m,v|0));
   for(const id of SELL)if(st[id].on())for(const k of st[id].take)for(const q in d.stock?.[id]?.[k]||{}){const[n,v]=d.stock[id][k][q],m=cap(n,20000);for(let i=0;i<m;i++)st[id].s[k].push({k,q:cap(q,5),v:v/n||0,x:0,y:0,z:0,t:1})}
