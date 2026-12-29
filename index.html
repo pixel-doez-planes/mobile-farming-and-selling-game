@@ -783,7 +783,7 @@ const st={
   coopOut:{kind:'out',r:[-5.4,-.6,-6.1,-1.7],take:['egg'],cap:()=>70,slot:{egg:i=>nest[Math.min(i,nest.length-1)]}},
   cowIn:{kind:'in',need:'cows',r:[11.9,14.9,3.8,6.4],take:['wheat'],cap:()=>1/0,show:24,slot:{wheat:grid(15.35,.42,4,2,6,.45,.4,.2)},ico:'wheat'},
   cowOut:{kind:'out',need:'cows',r:[12,15,8.4,11],take:['milk'],cap:()=>48,slot:{milk:grid(12.5,.06,8.9,5,4,.52,.55,.55)}},
-  kitIn:{kind:'in',need:'kitchen',r:[-2.5,.1,13.6,15.8],take:['egg','milk'],cap:()=>has('kitchen2')?40:16,slot:{egg:grid(-2.1,.82,16.25,2,2,.45,.45,.4),milk:grid(-.8,.82,16.25,2,2,.45,.45,.54)},ico:'egg',ico2:'milk'},
+  kitIn:{kind:'in',need:'kitchen',r:[-2.5,.1,13.6,15.8],take:['egg','milk'],cap:()=>1/0,show:8,slot:{egg:grid(-2.1,.82,16.25,2,2,.45,.45,.4),milk:grid(-.8,.82,16.25,2,2,.45,.45,.54)},ico:'egg',ico2:'milk'},
   kitOut:{kind:'out',need:'kitchen',r:[6,8.5,13.4,15.7],take:['cake'],cap:()=>has('kitchen2')?60:30,slot:{cake:grid(6.4,.82,16.1,4,2,.55,.5,.42)},ico:'cake'},
 };
 // stands take any amount; the counter shows the first 30 of each kind and a tag counts the rest
@@ -1497,7 +1497,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;s
 let paused=false,sure=false;function shop(on){$('shop').classList.toggle('on',on);paused=on;sure=sureP=false;$('reset').textContent='Start a new farm';if(on)shopRows()}
 /* updates: the Android app, or the one-file computer version (pc/shell.html), looks for a newer version and reports here.
    Raise VERSION for every update: the computer version takes a new index.html from the main branch as soon as this number is higher */
-const VERSION='1.11';
+const VERSION='1.12';
 const app=window.CluckApp;let upState='';
 window.appUpdate=(state,v,pct)=>{upState=state;const u=$('upd'),[t,b]=$('ver').children,go=state==='ready'||state==='failed';u.hidden=!(go&&v)&&state!=='loading';u.disabled=b.disabled=state==='loading'||state==='checking';
   u.textContent=state==='loading'?`Downloading ${pct}%`:state==='failed'?'Update failed, try again':`Update to ${v}`;
@@ -1520,14 +1520,14 @@ const SELL=[...STANDS.map(o=>o.id),'market'];
 const KEY='cluck-truck-1',// goods on the stands are saved as {stand:{good:{breed:[how many, total value]}}}
   stockOut=()=>{const o={};for(const id of SELL)for(const k of st[id].take)for(const e of st[id].s[k]){const b=((o[id]??={})[k]??={})[e.q|0]??=[0,0];b[0]++;b[1]+=e.v||items[k].price}return o},
   yardOut=()=>{const o={};for(const e of rail.yard){const b=(o[e.k]??={})[e.q|0]??=[0,0];b[0]++;b[1]+=e.v||items[e.k].price}return o},
-  pack=()=>({v:1,stock:stockOut(),yard:yardOut(),feed:Object.fromEntries(FEED.flatMap(k=>st[k].take.map((c,i)=>[k+(i?'.'+c:''),st[k].s[c].length]))),order:S.order,orders:S.orders,train:S.train,run:S.run,pres:S.pres,perk:S.perk,cash:S.cash+(rail.open()?rail.worth():0)+money(CASH.reduce((n,c)=>c.pile.reduce((a,e)=>a+e.v,n),0)),built:S.built,paid:S.paid,up:S.up,hens:S.hens,ai:S.ai,look:S.look,ani:S.ani,more:S.more,breed:S.breed,won:S.won,mute:S.mute,vib:S.vib,fast:S.fast,taught:S.taught});
+  pack=()=>({v:1,stock:stockOut(),yard:yardOut(),feed:Object.fromEntries(FEED.flatMap(k=>st[k].take.map((c,i)=>[k+(i?'.'+c:''),st[k].s[c].length]))),feedV:Object.fromEntries(FEED.flatMap(k=>st[k].take.map((c,i)=>[k+(i?'.'+c:''),st[k].s[c].reduce((n,e)=>n+(e.v||0),0)])).filter(e=>e[1])),order:S.order,orders:S.orders,train:S.train,run:S.run,pres:S.pres,perk:S.perk,cash:S.cash+(rail.open()?rail.worth():0)+money(CASH.reduce((n,c)=>c.pile.reduce((a,e)=>a+e.v,n),0)),built:S.built,paid:S.paid,up:S.up,hens:S.hens,ai:S.ai,look:S.look,ani:S.ani,more:S.more,breed:S.breed,won:S.won,mute:S.mute,vib:S.vib,fast:S.fast,taught:S.taught});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
 function load(d){if(!d||d.v!==1)return;S.cash=+d.cash||0;{const q=d.pres||{},n=v=>Math.max(0,Math.min(1e6,v|0));S.pres={n:n(q.n),pts:n(q.pts),all:n(q.all),told:!!q.told};S.perk={};for(const k in PERK)if(d.perk?.[k])S.perk[k]=Math.max(0,Math.min(PERK[k].max,d.perk[k]|0));reprice()}S.won=!!d.won;S.taught=!!(d.taught||d.cash||Object.keys(d.built||{}).length);S.train={next:Math.max(20,Math.min(EVERY,d.train?+d.train.next||EVERY:120)),n:d.train?.n|0};for(const k in LOOK){const v=d.look?.[k];if(Number.isInteger(v)&&v>=0&&v<Object.keys(LOOK[k].c||LOOK[k].o).length)S.look[k]=v}dress();S.mute=!!d.mute;S.vib=[0,1,2].includes(d.vib)?d.vib:2;S.fast=!!d.fast;for(const k in S.up)S.up[k]=Math.min(U[k].max,d.up?.[k]|0);for(const p of pads){if(d.built?.[p.k]){S.built[p.k]=1;if(p.job)hire(p)}else if(d.paid?.[p.k])S.paid[p.k]=Math.min(p.cost-1,d.paid[p.k]|0)}
   S.run=d.run>=0?+d.run:pads.reduce((n,p)=>n+(has(p.k)?p.base:S.paid[p.k]|0),S.cash); // farms from before prestige count what they were built with
   const cap=(v,m)=>Math.max(0,Math.min(m,v|0));
   for(const id of SELL)if(st[id].on())for(const k of st[id].take)for(const q in d.stock?.[id]?.[k]||{}){const[n,v]=d.stock[id][k][q],m=cap(n,20000);for(let i=0;i<m;i++)st[id].s[k].push({k,q:cap(q,5),v:v/n||0,x:0,y:0,z:0,t:1})}
   for(const k in d.yard||{})if(items[k]?.price)for(const q in d.yard[k]){const[n,v]=d.yard[k][q],m=cap(n,20000);for(let i=0;i<m;i++)rail.yard.push({k,q:cap(q,5),v:v/n||0,x:0,y:0,z:0,t:1})}
-  for(const id of FEED)if(st[id].on())st[id].take.forEach((k,j)=>{for(let i=cap(d.feed?.[id+(j?'.'+k:'')],20000);i>0;i--)st[id].s[k].push({k,x:0,y:0,z:0,t:1})});
+  for(const id of FEED)if(st[id].on())st[id].take.forEach((k,j)=>{const n=cap(d.feed?.[id+(j?'.'+k:'')],20000),v=(+d.feedV?.[id+(j?'.'+k:'')]||0)/n;for(let i=0;i<n;i++)st[id].s[k].push({k,q:0,v,x:0,y:0,z:0,t:1})});
   const o=d.order;S.orders=d.orders|0;if(o&&ALL.includes(o.k)&&o.n>0){S.order={k:o.k,n:cap(o.n,40),got:cap(o.got,40),val:+o.val||0,t:+o.t||0};drawBoard()}
 
 S.hens=(Array.isArray(d.hens)&&d.hens.length?d.hens:Array(has('hens')?6:3).fill(0)).slice(0,12).map(t=>cap(t,5)); // farms saved before breeds existed keep their hens
